@@ -28,9 +28,11 @@ body {margin:0;overflow:visible;background:#0b0c0e;color:var(--paper);user-selec
 #app:before {background:linear-gradient(109deg,#0d0f12 2%,transparent 51%,#05060855),radial-gradient(ellipse at 50% 125%,#0009,transparent 60%)}
 #app:after {background:var(--grain);opacity:.025}
 #veil {background:linear-gradient(0deg,#090a0c 0%,#090a0cf5 var(--bar),transparent 26%),linear-gradient(180deg,#090b0e66,transparent 15%);transition:opacity .35s}
-#app.night {background:radial-gradient(ellipse at 65% 45%,#0c181b,#030608 75%)}
-#app.blue {--accent:#89ddff;--muted:#a3c9e3;background:radial-gradient(ellipse at 60% 40%,#133f64,#071e36 75%)}
-#app.blue:before {background-image:linear-gradient(#8cc7ff20 1px,transparent 1px),linear-gradient(90deg,#8cc7ff20 1px,transparent 1px),linear-gradient(#8cc7ff0c 1px,transparent 1px),linear-gradient(90deg,#8cc7ff0c 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px;background-position:center}
+#nightField,#printField{position:absolute;inset:0;opacity:0;pointer-events:none}
+#nightField {background:radial-gradient(ellipse at 65% 45%,#0c181b,#030608 75%)}
+#app.blue {--accent:#89ddff;--muted:#a3c9e3}
+#printField{background:radial-gradient(ellipse at 60% 40%,#133f64,#071e36 75%)}
+#printField:before {position:absolute;content:"";inset:0;background-image:linear-gradient(#8cc7ff20 1px,transparent 1px),linear-gradient(90deg,#8cc7ff20 1px,transparent 1px),linear-gradient(#8cc7ff0c 1px,transparent 1px),linear-gradient(90deg,#8cc7ff0c 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px;background-position:center}
 .blue #veil {opacity:.25}
 #stage {position:absolute;inset:0;touch-action:none;cursor:grab;display:block;width:100%;height:100%;opacity:0;transition:opacity .45s}
 #stage.on {opacity:1}
@@ -288,8 +290,9 @@ nav button.active:after{position:absolute;content:"";bottom:1px;height:1px;width
 #lume[hidden]+i{display:none}
 #lab #labCal{max-width:25vw}
 #app:not(.studio) #lab *{pointer-events:none!important}
-#app:not(.studio) #lab{display:none}
-#app.studio .layer{visibility:hidden!important}
+#app.studio .layer{transition:opacity .26s,visibility .26s}
+#app:not(.studio) #lab{transition:opacity .23s,visibility .23s}
+#app.studio .layer{opacity:0!important;visibility:hidden!important}
 #app:not(.ready) :is(.layer,nav){opacity:0!important}
 #app:not(.ready) .brand{opacity:.5}
 #app:not(.ready) #stage{opacity:0}
@@ -471,10 +474,54 @@ header{height:44px;--brand-width:clamp(104px,8.8vw,158px)}
 @media(max-height:500px) and (orientation:landscape){
  #app #info{top:calc(50% - 3px);max-height:calc(100% - var(--bar) - 70px)}
 }
+/* The canvas remains mounted under the changing captions. */
+@property --haze{syntax:"<color>";inherits:true;initial-value:#393b3d}
+#app{transition:--haze .25s linear}
+#app.studio #stage{outline:none}
+#stage{transition:opacity .55s ease}
+#app.changing #stage{mask-image:linear-gradient(90deg,rgba(0,0,0,var(--end-alpha)) 10%,black 31%,black 77%,rgba(0,0,0,var(--end-alpha)) 89%)}
+#headline h1,#headline p,#explore,#rail button,#signatureText{will-change:opacity,translate}
+#headline p{color:#c6c6c4}
+#app .brand,#foot button,#auto,#viewBtn,.link,nav button,#rail button,#extra button,#counter button,#zoom button,#views button{
+ transition:color .23s,opacity .32s,translate .28s cubic-bezier(.2,.7,.24,1),background-color .24s
+}
+#rail button[data-pending]{opacity:.9;translate:0 -2px}
+#rail button canvas{transition:scale .38s cubic-bezier(.2,.74,.25,1)}
+#rail button[aria-pressed=true] canvas{scale:1.055}
+#app.changing #rail button{transition-duration:.18s}
+#info{transition:opacity .28s ease,visibility .28s,translate .32s ease;translate:-8px 0}
+.inspect #info{translate:0 0}
+#info h2,#extra,#info p{overflow-wrap:anywhere}
+#info #extra button{min-height:32px}
+#views:not([hidden]),#ranges:not([hidden]),.call,#tooltip,#app.studio #foot,#app.studio #auto,#app.studio #intro,#app.studio .actions,#app.studio #return{animation:reveal .33s cubic-bezier(.21,.8,.3,1) both}
+#app.studio #foot{animation-delay:.085s}
+#app.studio #intro{animation-delay:.09s;animation-fill-mode:backwards}
+.call{transition:color .2s,border-color .25s}
+#app:not(.studio) #nav{animation:reveal .44s both}
+#rail button:before{transition:transform .35s cubic-bezier(.2,.8,.25,1)}
+#toStory,#scroll,#counter,#zoom{font-variant-numeric:tabular-nums}
+#foot button svg,.link svg{transition:transform .27s}
+#foot button[aria-pressed=true] svg{transform:translateY(-1px)}
+@keyframes reveal{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@media (hover:hover){
+ #rail button:hover canvas{scale:1.075}
+ #foot button:hover svg{transform:translateY(-2px)}
+ .link:hover svg{transform:translate(2px,2px)}
+ #views button:hover{translate:3px 0}
+}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ #app.changing #stage{mask-image:linear-gradient(90deg,rgba(0,0,0,var(--end-alpha)),black 11%,black 89%,rgba(0,0,0,var(--end-alpha)))}
+ #app #info{translate:0 8px}
+ #app.inspect #info{translate:0 0}
+ #foot button,#nav button,.actions button{touch-action:manipulation}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
 <main id="app">
+<div id="nightField" aria-hidden="true"></div><div id="printField" aria-hidden="true"></div>
 <canvas id="stage" aria-label="Seiko 5 Sports SRPD55K1. Drag to orbit, scroll or pinch to zoom, click a part to inspect." tabindex="0"></canvas>
 <div id="veil"></div>
 <header>
@@ -648,48 +695,96 @@ function texture(c){let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t
 app.style.setProperty('--grain','url('+paint(160,160,(c,w,h)=>{for(let i=0;i<w*h;i++){c.fillStyle=random()>.5?'#888':'#000';c.fillRect(i%w,i/w|0,1,1)}}).toDataURL()+')');
 // A floating point studio environment. The long softboxes also draw fine streaks on every polished chamfer.
 function studio(){
- const w=768,h=384,data=new Float32Array(w*h*4);
- const panels=[[-2.78,.1,.14,1.28,4],[-2.46,.16,.032,1.2,2.2],[-1.55,.64,.93,.24,3.8],[-1.45,-.92,.88,.25,1.7],[-.73,-.14,.12,.94,3.3],[-.15,.48,.36,.47,1.6],[.3,-.58,.075,.8,5.5],[.51,-.12,.025,1.25,1.9],[1.12,.32,.24,.92,3.55],[1.97,-.68,.64,.12,2],[2.38,.75,.42,.25,5],[2.87,-.18,.025,.94,3]];
- for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++){
-  let u=(x/w-.5)*TAU,v=(y/h-.5)*PI,b= .009+.045*(sin(v)+1);
-  for(const [a,d,e,f,k] of panels){let q=Math.max(Math.abs((u-a)/e),Math.abs((v-d)/f));if(q<1.1)b+=k*(1-smooth((q-.51)/.59))*(.96-.49*q)}
-  data[i++]=b*(1+.065*cos(u*3));data[i++]=b;data[i++]=b*(1.036-.09*cos(u*3));data[i++]=1
+ // Linear HDR radiance. Feather the long edges of the diffusion panels, but
+ // keep a pair of narrow strips to make polished edges readable in profile.
+ const w=1024,h=512,data=new Float32Array(w*h*4);
+ const panels=[
+  [-2.75,.24,.116,1.19,4.05,-.08,.28],[-2.47,.32,.027,.93,4.7,.04,.48],
+  [-1.68,.75,1.09,.36,2.86,.08,.66],[-1.32,-.77,.93,.21,1.5,-.02,.54],
+  [-.86,.05,.107,1.02,3.84,-.085,.45],[-.38,.38,.035,.85,4.9,-.064,.35],
+  [.2,-.44,.14,.64,3.15,.076,.5],[.62,.36,.31,1.16,2.21,.05,.65],
+  [1.32,.93,1.19,.22,3.06,-.01,.74],[1.94,-.48,.66,.16,1.84,.05,.65],
+  [2.31,.26,.21,.86,4.45,-.045,.41],[2.68,.18,.04,.84,3.5,-.04,.33],
+  [3.05,-.21,.087,1.06,2.65,.085,.41]
+ ];
+ const row=new Float32Array(w);
+ for(let y=0,i=0;y<h;y++){
+  const v=(y/h-.5)*PI;
+  row.fill(.054+.085*(1+sin(v))+.17*Math.exp(-Math.pow((v-.51)/.61,2)));
+  for(const [a,b,c,d,r,lean,softness] of panels){
+   const t=Math.abs(v-b)/d;if(t>=1)continue;
+   const k=(1-smooth((t-.65)/.35))*r*(1-.23*t),mid=(.5+(a+lean*v)/TAU)*w,half=c*w/TAU;
+   for(let x=Math.floor(mid-half);x<=mid+half;x++){
+    const u=Math.abs(x-mid)/half;
+    row[(x+w)%w]+=k*(1-smooth((u-1+softness)/softness))*(1-.27*u)
+   }
+  }
+  for(let x=0;x<w;x++){
+   const k=row[x],warm=.047*cos(x/w*TAU*3)-.012;
+   data[i++]=k*(1+warm);data[i++]=k;data[i++]=k*(1.024-warm);data[i++]=1
+  }
  }
- const t=new T.DataTexture(data,w,h,T.RGBAFormat,T.FloatType);t.mapping=T.EquirectangularReflectionMapping;t.needsUpdate=true;
- let pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose()
+ const t=new T.DataTexture(data,w,h,T.RGBAFormat,T.FloatType);
+ t.mapping=T.EquirectangularReflectionMapping;t.needsUpdate=true;
+ const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose()
 }
 studio();
-function soft(color,intensity,x,y,z){let l=new T.DirectionalLight(color,intensity);l.position.set(x,y,z);scene.add(l);return l}
-const keyLight=soft(0xfffaf4,1.84,-3,4,7);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
+function soft(color,intensity,x,y,z){
+ const l=new T.DirectionalLight(color,intensity);l.position.set(x,y,z);scene.add(l);return l
+}
+const keyLight=soft(0xfff3e2,1.73,-3.65,4.8,7.6);
+const backLight=soft(0xfff6e9,1.85,3.6,4.1,-8);
+soft(0xd5e6ff,.64,4,-1,4);soft(0xd9eaff,.86,-5,3,-3);
+scene.add(new T.HemisphereLight(0xfffdf8,0x938978,.42));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
-keyLight.castShadow=true;
-Object.assign(keyLight.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:1,far:17});
-keyLight.shadow.camera.updateProjectionMatrix();
-keyLight.shadow.mapSize.setScalar(software?384:mobile?768:1536);keyLight.shadow.bias=-.00042;keyLight.shadow.normalBias=.004;keyLight.shadow.radius=2.75;
-soft(0xe3efff,.76,4,-1,4);soft(0xc6dbff,2,-3,4,-4);
-soft(0xfff5e6,2.7,3,2,-7);
-soft(0xcfe4ff,1.4,-4,-3,-4);
-scene.add(new T.HemisphereLight(0xffffff,0x90837b,.31));
+const useRearShadow=!software&&renderer.capabilities.maxTextures>=12;
+for(const light of [keyLight,backLight]){
+ if(light===backLight&&!useRearShadow)continue;
+ light.castShadow=true;
+ const shadow=light.shadow;
+ Object.assign(shadow.camera,{left:-3.72,right:3.72,top:3.72,bottom:-3.72,near:.6,far:19});
+ shadow.camera.updateProjectionMatrix();
+ shadow.mapSize.setScalar(software?512:mobile?1024:light===keyLight?1792:1280);
+ shadow.bias=-.00018;shadow.normalBias=mobile?.009:.005;
+ shadow.autoUpdate=false;shadow.needsUpdate=true
+}
+
+
 const motion={night:false,auto:false,sim:true,slow:false,xray:false,explode:false,blue:false,labels:false};
 const lineMat=new T.MeshBasicMaterial({wireframe:true,color:0xa2ddff,transparent:true,opacity:.34,depthWrite:false}),
- lineHot=new T.MeshBasicMaterial({wireframe:true,color:0xffedb7,depthWrite:false}),
+ lineHot=new T.MeshBasicMaterial({wireframe:true,color:0xffedb7,transparent:true,depthWrite:false}),
  depth=new T.MeshBasicMaterial({colorWrite:false,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:2});
 const studioShadow={value:1};
 // A soft occlusion term on the indirect studio lighting keeps stacked parts legible.
 function interiorLight(shader){
  shader.uniforms.uContact=studioShadow;
+ // Modulate environment fill with the facing light’s filtered occlusion.
  shader.fragmentShader='uniform float uContact;\n'+shader.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
  #if NUM_DIR_LIGHT_SHADOWS > 0 && defined(USE_SHADOWMAP)
   if (receiveShadow && uContact > .001) {
-   DirectionalLightShadow source = directionalLightShadows[0];
-   float mask = getShadow(directionalShadowMap[0], source.shadowMapSize,source.shadowBias,source.shadowRadius,vDirectionalShadowCoord[0]);
-   float ao = 1. - .64 * uContact * (1. - mask);
-   reflectedLight.indirectSpecular *= ao;
-   reflectedLight.indirectDiffuse *= ao;
+   float incidence = dot(normal,directionalLights[0].direction);
+   float mask=1.;
+   if(incidence>.06){
+    DirectionalLightShadow source = directionalLightShadows[0];
+    mask=getShadow(directionalShadowMap[0], source.shadowMapSize,source.shadowBias,source.shadowRadius,vDirectionalShadowCoord[0]);
+   }
+   #if NUM_DIR_LIGHT_SHADOWS > 1
+    else {
+     incidence=dot(normal,directionalLights[1].direction);
+     if(incidence>.06){
+      DirectionalLightShadow source=directionalLightShadows[1];
+      mask=getShadow(directionalShadowMap[1],source.shadowMapSize,source.shadowBias,source.shadowRadius,vDirectionalShadowCoord[1]);
+     }
+    }
+   #endif
+   float contact=uContact*(1.-mask)*smoothstep(.06,.53,incidence);
+   reflectedLight.indirectSpecular*=1.-.37*contact;
+   reflectedLight.indirectDiffuse*=1.-.49*contact;
   }
  #endif`)
 }
+
 
 const catalogue=[
  {ref:'SRPD55K1',name:'5 Sports',series:'Seiko 5 Sports · SKX',diameter:42.5,cal:'4R36',reserve:41,water:'10 bar',glass:'Hardlex',color:'#393b3d',dial:'Black',
@@ -755,15 +850,15 @@ function* construct(index,preview=false){
 const brush=ownMap(paint(512,512,(c,w,h)=>{
  c.fillStyle='#ececec';c.fillRect(0,0,w,h);
  for(let i=0;i<11000;i++){c.fillStyle=random()<.5?'#24242413':'#ffffff85';c.fillRect(random()*w,random()*h,10+random()*230,.3+random())}
-}));brush.wrapS=brush.wrapT=T.RepeatWrapping;brush.repeat.set(1,2);
+}));brush.wrapS=brush.wrapT=T.RepeatWrapping;brush.repeat.set(1.5,2.75);
 function alloy(col,rough=.24,metal=1,extra={}){return new T.MeshStandardMaterial({color:col,roughness:rough,metalness:metal,...extra})}
-const steel=alloy(0xbac0c7,.17),satin=alloy(0x999fa6,.29,1,{map:brush}),silver=alloy(0xdde1e5,.14),
+const steel=alloy(0xc2c6cc,.186),satin=new T.MeshPhysicalMaterial({color:0xaeb2b8,metalness:.97,roughness:.342,anisotropy:software?0:.39,map:brush,roughnessMap:brush}),silver=alloy(0xe1e1e2,.135),
  gun=alloy(0x52575d,.3,1,{map:brush}),black=alloy(0x15181e,.32,.8),ebony=alloy(0x08090b,.44,.5),
  gold=alloy(0xebb458,.265),bright=alloy(0xffdb96,.18),brass=alloy(0xbf792a,.295,1,{map:brush}),bronze=alloy(0x97501d,.3),
- dark=alloy(0x292c32,.34,.86,{map:brush}),lume=alloy(0xe1e6dd,.52,.11,{emissive:0xefece1,emissiveIntensity:.15}),
- ruby=new T.MeshPhysicalMaterial({color:0xb00026,roughness:.14,metalness:.27,clearcoat:1,emissive:0x650014,emissiveIntensity:.5}),
+ dark=alloy(0x292c32,.34,.86,{map:brush}),lume=alloy(0xd7dbd0,.51,.055,{emissive:0xeee8d7,emissiveIntensity:.076}),
+ ruby=new T.MeshPhysicalMaterial({color:0xbc082d,roughness:.17,metalness:.18,ior:1.76,clearcoat:1,clearcoatRoughness:.07,emissive:0x60051d,emissiveIntensity:.34}),
  blued=alloy(0x517698,.28),
- crystal=new T.MeshPhysicalMaterial({color:0xbedaff,metalness:.24,roughness:.1,transparent:true,opacity:.034,depthWrite:false,clearcoat:1,ior:1.76});
+ crystal=new T.MeshPhysicalMaterial({color:0xd2e4f3,metalness:0,roughness:.055,transparent:true,opacity:alpine?.064:.088,depthWrite:false,clearcoat:.42,ior:alpine?1.76:1.52});
 const components=[],byId={},pickables=[];
 function group(parent,x=0,y=0,z=0){let g=new T.Group();parent.add(g);g.position.set(x,y,z);return g}
 const watch=new T.Group();watch.rotation.z=-.285;
@@ -772,7 +867,7 @@ function part(id,name,category,desc,tag,xyz,travel,at=[0,0,0],fade=1){
  byId[id]=p;components.push(p);g.userData.part=p;return g
 }
 function mesh(g,geo,mat,x=0,y=0,z=0){let o=new T.Mesh(geo,mat);g.add(o);o.position.set(x,y,z);return o}
-const seg=preview?44:software?82:mobile?96:160;
+const seg=preview?44:software?82:mobile?108:160;
 function turned(g,mat,profile,x=0,y=0,z=0,n=seg){
  let geom=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),n);
  geom.rotateX(PI/2);return mesh(g,geom,mat,x,y,z)
@@ -805,7 +900,7 @@ function spiral(g,m,r0,r1,turns,z,thickness){
 }
 const contactMap=ownMap(paint(128,128,c=>{let a=c.createRadialGradient(64,64,5,64,64,64);a.addColorStop(0,'#000f');a.addColorStop(.66,'#000e');a.addColorStop(.84,'#0007');a.addColorStop(1,'#0000');c.fillStyle=a;c.fillRect(0,0,128,128)}));
 contactMap.name="contact";
-const shadowMat=new T.MeshBasicMaterial({transparent:true,map:contactMap,depthWrite:false,opacity:.82});
+const shadowMat=new T.MeshBasicMaterial({transparent:true,map:contactMap,depthWrite:false,opacity:.34});
 function shade(g,x,y,z,r){let m=mesh(g,new T.PlaneGeometry(r*2.55,r*2.55),shadowMat,x,y,z);m.renderOrder=-1;return m}
 function slot(g,x,y,z,r=.055,angle=random()*PI,metal=steel){
  disc(g,ebony,r*1.21,.01,z,x,y,.002,24);disc(g,metal,r,.021,z+.011,x,y,.006,24);
@@ -816,12 +911,13 @@ function jewel(g,x,y,z,r=.074){
  disc(g,ruby,r*.69,.029,z+.014,x,y,.008,28);disc(g,silver,r*.22,.015,z+.03,x,y,.003,18)
 }
 
+yield;
 // The dial lies in XY. One scene unit represents ten millimetres.
 const caseSteel=new T.MeshPhysicalMaterial({
- color:0xb8c1cd,roughness:.31,metalness:1,map:brush,
- anisotropy:preview||software||mobile?0:.28,anisotropyRotation:PI/2
+ color:0xb3b9c0,roughness:.355,metalness:.97,map:brush,roughnessMap:brush,
+ anisotropy:software?0:.54,anisotropyRotation:PI/2
 });
-const insert=new T.MeshPhysicalMaterial({color:0x07090d,roughness:.39,metalness:.21,specularIntensity:.155});
+const insert=new T.MeshPhysicalMaterial({color:0x101215,roughness:.36,metalness:.36,specularIntensity:.21});
 const body=part('case','Steel case','Exterior',
  'The '+spec.diameter+' mm steel case locates the movement and carries the lugs. The original watch is rated to '+spec.water+'.',
  spec.diameter+' mm stainless steel',[0,0,0],[0,0,-1.95],[1.99,.5,.04],.055);
@@ -988,19 +1084,39 @@ const glass=part('glass',spec.glass+' crystal','Exterior',
 const dome=turned(glass,crystal,[[0,-.053],[1.534,-.053],[1.567,-.03],[1.567,.019],[1.54,.048],[1.465,moon?.082:.048],[0,moon?.104:.048]]);
 dome.renderOrder=6;
 
+// Schlick reflectance and Snell direction for the reflected panel and inner
+// edge. The solid physical lens underneath supplies the environment highlights.
 const sheen=mesh(glass,new T.CircleGeometry(1.547,seg),new T.ShaderMaterial({
- uniforms:{glare:{value:1}},transparent:true,depthWrite:false,side:T.DoubleSide,
- vertexShader:`varying vec2 coord;
- varying vec3 eye;
- void main(){coord=uv*2.-1.;vec4 mv=modelViewMatrix*vec4(position,1.);eye=normalize((viewMatrix*modelMatrix*vec4(1.,0.,0.,0.)).xyz);eye=vec3(dot(eye,-normalize(mv.xyz)),dot(normalize((modelViewMatrix*vec4(0.,1.,0.,0.)).xyz),-normalize(mv.xyz)),.0);gl_Position=projectionMatrix*mv;}`,
- fragmentShader:`uniform float glare;varying vec2 coord;
- varying vec3 eye;
- void main(){float r=length(coord);float u=dot(coord,vec2(.73,-.68))+eye.x*.44-eye.y*.31;
- float gloss=.037*(1.-smoothstep(-.7,-.12,u))+.065*pow(r,7.)+.044*(1.-smoothstep(.0,.18,abs(u+.79)));
- gl_FragColor=vec4(.69,.83,1.,gloss*glare);}`
-}),0,0,.063);
+ uniforms:{glare:{value:1},optics:{value:new V(alpine?1.76:1.52,alpine?.34:.77,moon?.148:.042)}},
+ transparent:true,depthWrite:false,side:T.FrontSide,
+ vertexShader:`varying vec2 coord;varying vec3 observer;
+ void main(){
+  coord=uv*2.-1.;
+  vec4 mv=modelViewMatrix*vec4(position,1.);
+  vec3 eye=-mv.xyz;
+  observer=vec3(dot(normalize(modelViewMatrix[0].xyz),eye),dot(normalize(modelViewMatrix[1].xyz),eye),dot(normalize(modelViewMatrix[2].xyz),eye));
+  gl_Position=projectionMatrix*mv;
+ }`,
+ fragmentShader:`uniform float glare;uniform vec3 optics;
+ varying vec2 coord;varying vec3 observer;
+ void main(){
+  float radius=length(coord);
+  vec3 n=normalize(vec3(coord*(optics.z+.12*pow(radius,12.)),1.)),v=normalize(observer);
+  float mu=clamp(dot(v,n),0.,1.),r0=pow((optics.x-1.)/(optics.x+1.),2.);
+  float f=r0+(1.-r0)*pow(1.-mu,5.);
+  vec3 ray=reflect(-v,n),through=refract(-v,n,1./optics.x);
+  float u=dot(coord,vec2(.64,-.768))-.94*ray.x+.72*ray.y;
+  float panel=smoothstep(-1.18,-.83,u)*(1.-smoothstep(-.8,-.14,u));
+  float edge=smoothstep(.88,1.025,length(coord+.056*through.xy));
+  float band=1.-smoothstep(.018,.13,abs(u+.846));
+  float k=optics.y*(.011+.081*panel+.038*band+.104*edge+f*(.38+.54*panel));
+  gl_FragColor=vec4(mix(vec3(.72,.82,.96),vec3(.92,.945,.99),mu),min(.54,k)*glare);
+ }`
+}),0,0,moon?.108:.056);
+
 sheen.renderOrder=7;
 wire(glass,alloy(0xc9e4ff,.15,.6,{transparent:true,opacity:.4,depthWrite:false}),1.549,.007,.042,0,0,seg);
+yield;
 const back=part('back',turtle?'Solid caseback':'Exhibition caseback','Exterior',turtle?'A threaded steel cover and gasket seal the movement for diving.':'The screw-in back protects the winding system. Its central window reveals the rotor and the oscillating balance.','Encloses the rotor',[0,0,-.561],[0,0,-4.14],[-1.48,-.85,0],.09);
 // The section runs from the re-entrant lip across the flat engraving land to the shoulder.
 const bore=rearBore-.051,ro=backOuter;
@@ -1029,12 +1145,12 @@ if(turtle){
  disc(back,caseSteel,bore+.018,.128,-.047);
 }else{
  const optic=part('window','Rear crystal','Exterior','The mineral window seats inside the steel lip. Its central area passes the pointer through to the rotor and bridges. Select the edge to inspect the glass.','Sealed observation window',[0,0,-.61],[0,0,-3.67],[bore-.115,0,0],.065);
- const lensMat=new T.MeshPhysicalMaterial({color:0xccdeea,metalness:.08,roughness:.09,clearcoat:.57,ior:1.52,transparent:true,depthWrite:false,opacity:.112});
+ const lensMat=new T.MeshPhysicalMaterial({color:0xd4e3ef,metalness:0,roughness:.064,clearcoat:.4,ior:1.52,transparent:true,depthWrite:false,opacity:.078});
  const lens=disc(optic,lensMat,bore-.022,.073,0,0,0,.014);
  lens.renderOrder=6;lens.userData.optic=true;optic.userData.pass=bore-.174;
  wire(optic,alloy(0xa3bfd0,.18,.5,{transparent:true,opacity:.44,depthWrite:false}),bore-.051,.007,-.036,0,0,seg);
  const highlight=mesh(optic,new T.CircleGeometry(bore-.036,seg),sheen.material.clone(),0,0,-.039);
- highlight.rotation.y=PI;highlight.renderOrder=7
+ highlight.material.uniforms.optics.value.set(1.52,.5,.042);highlight.rotation.y=PI;highlight.renderOrder=7
 }
 const holder=part('holder','Casing ring','Structure','A fitted spacer locates the caliber inside the case. The shoulder supports the dial and the relief at the crown admits the winding stem.','Centers the movement',[0,0,0],[0,0,-1.62],[1.51,.16,-.36],.22);
 const edge=movementRadius+.012;
@@ -1058,6 +1174,7 @@ for(let i=0;i<8;i++){
  spoke(underside,dark,a,ro-.166,ro-.119,.118,.009,.123,.003)
 }
 
+yield;
 const backMark=printed(underside,3.85,3.85,0,0,.120,(c,w)=>{
  c.translate(w/2,w/2);c.scale(w/3.85,w/3.85);
  let text=['SEIKO',spec.cal,'24 JEWELS',turtle?'DIVER’S 200 m':spec.water.toUpperCase(),'STAINLESS STEEL','WATER RESISTANT','AUTOMATIC',spec.series.split(' ·')[0].toUpperCase().replace('SEIKO ','')];
@@ -1088,6 +1205,7 @@ if(turtle){
  for(let j=0;j<5;j++)tube(medallion,steel,[new V(-.8,-.57+j*.07,.142),new V(-.13,-.91+j*.088,.142),new V(.6,-.66+j*.088,.142),new V(1,-.22+j*.082,.142)],.016,30);
  for(let j=0;j<14;j++)disc(medallion,silver,.02+.021*random(),.018,.148,.17+random()*.62,.18+random()*.45,.006,14)
 }
+yield;
 const links=[],wings=[];
 const bracelet=part('strap',turtle?'Silicone strap':leather?'Leather strap':'Steel bracelet','Exterior',
  turtle?'Flexible accordion folds allow the silicone strap to expand over a diving suit.':leather?'A stitched leather band curves around the wrist. Spring bars connect the band to the lugs.':gmt?'Five rows of articulated steel links combine polished centers with brushed outer sections.':'Brushed steel links follow the wrist. Shaped end links sit between the 22 mm lugs.',
@@ -1107,15 +1225,23 @@ if(leather||turtle){
     }
    }
   }
+  const image=ctx.getImageData(0,0,w,h),pixels=image.data;
   for(let i=0;i<65000;i++){
-   ctx.fillStyle=random()<.5?'#00000035':'#ffffff32';
-   ctx.fillRect(random()*w,random()*h,2,1.5)
+   const bright=random()>.5;
+   const x=Math.floor(random()*(w-1)),y=Math.floor(random()*(h-1));
+   for(let j=0;j<2;j++){
+    const a=j?.093:.194;
+    const k=((y+j)*w+x)*4;
+    for(let u=k;u<k+8;u+=4)pixels[u]=pixels[u+1]=pixels[u+2]=pixels[u]*(1-a)+(bright?255:0)*a
+   }
   }
+  ctx.putImageData(image,0,0);
  }));
  relief.colorSpace=T.NoColorSpace;
- const band=alloy(turtle?0x191a1b:alpine?0x582713:0x10213b,turtle?.74:.4,.015,{map:leather?relief:null,bumpMap:relief,bumpScale:turtle?.008:.052});
+ const band=alloy(turtle?0x191a1b:alpine?0x582713:0x10213b,turtle?.71:.48,.008,{map:leather?relief:null,bumpMap:relief,bumpScale:turtle?.005:.033});
  const thread=alloy(alpine?0xcc9970:0x617692,.72,.04);
  const darkRubber=alloy(0x111315,.62,.02);
+yield;
  for(const sign of [-1,1]){
   const half=group(bracelet);wings.push({half,sign});if(sign<0)half.rotation.z=PI;
   const a0=turtle?.639:.706;
@@ -1222,7 +1348,7 @@ for(let sign of [1,-1]){
   const link=group(half,0,y,z),pitch=Math.hypot(y1-y0,z1-z0),width=1-.126*Math.min(i/4,1);
   link.rotation.x=Math.atan2(z1-z0,y1-y0);
   links.push({link,y,z,i,sign});
-  if(i%5===0)yield;
+  if(i%3===0)yield;
   block(link,gun,1.91*width,pitch*.98,.155,0,0,-.04,.026);
   for(let side of [-1,1]){
    domedLink(link,(gmt?.568:.524)*width,pitch*.986,(gmt?.797:.818)*side*width,0,.009,side*.094);
@@ -1316,6 +1442,7 @@ for(const [x,y,r] of [[...B,.085],[...C,.071],[...D,.073],[...F,.073],[...E,.064
  ring(plate,gun,r,r+.046,.031,.045,x,y);
  disc(plate,satin,r,.023,.045,x,y);jewel(plate,x,y,.063,r*.81)
 }
+yield;
 // The dial-side support is pierced at the Presage aperture only.
 const frontPlate=group(plate,0,0,.437);
 const piercings=[[0,0,.118],[...D,.09],[...F,.079],[...E,.067],[...B,.117]];
@@ -1336,6 +1463,7 @@ if(!moon){
  for(const a of [.34,2.1])slot(well,...polar(.409,a),.039,.037,a)
 }
 
+yield;
 // Balance cock, index scale, regulator, stud and three-lobed shock spring.
 poly(rear,rearDeck,[[-1.44,.28],[-1.26,.192],[lx-.14,ly-.138],[lx+.019,ly-.15],[lx+.16,ly-.07],[lx+.149,ly+.09],[lx-.05,ly+.18],[-1.068,.87],[-1.242,.778]],.047,.088,.009);
 for(const [x,y,r] of [[-1.17,.524,.08],[-1.349,.356,.049]])slot(rear,x,y,.113,r,-.76);
@@ -1387,6 +1515,7 @@ ring(barrel,bronze,.57,.664,.157,.025);ring(barrel,gold,.578,.651,.044,.112);
 ring(barrel,bright,.63,.658,.011,.139);disc(barrel,black,.591,.029,.044);
 disc(barrel,steel,.102,.191,.048);slot(barrel,0,0,.143,.081);
 for(let i=0;i<8;i++){let a=i*PI/4;disc(barrel,bronze,.019,.004,.137,...polar(.609,a),.001,14)}
+yield;
 const spring=part('spring','Mainspring','Power supply','This long, flat spring stores energy from the rotor or crown. Its outer end bears against the barrel wall, feeding torque into the wheel train.','Stores winding energy',[...B,-.022],[-.31,.13,.28],[-.26,.18,.02]);
 // Rolled rectangular ribbon with a slipping bridle, rather than a wire spring.
 const ribbon=new T.Shape(),turnCount=alpine?16:11;
@@ -1402,6 +1531,7 @@ wire(lid,steel,.538,.006,.008);
 ring(barrel,gun,.096,.123,.025,.153);
 
 ring(spring,brass,.09,.128,.064,.036);
+yield;
 const center=part('center','Center wheel','Going train','The barrel turns this wheel once per hour. The cannon pinion carries the minute hand, and its teeth drive the third wheel.','One revolution per hour',[...C,.057],[0,0,.49],[.31,-.27,0]);
 const third=part('third','Third wheel','Going train','The third wheel reverses the direction of rotation. Its pinion takes power from the center wheel and its larger rim drives the fourth wheel.','Steps up the speed',[...D,-.066],[.19,.25,-.24],[.09,.36,0]);
 const fourth=part('fourth','Fourth wheel','Going train','The third wheel drives a pinion on this wheel. The arbor turns once a minute and drives both the escapement and a central seconds train.','One revolution per minute',[...F,.09],[.52,0,.85],[.26,-.09,0]);
@@ -1414,6 +1544,7 @@ for(const [g,r,n,pr,pn,pz] of trains){
  ring(g,bright,.031,Math.min(.09,r*.22),.054,.018);
  shade(plate,g.position.x,g.position.y,.052,r*.88)
 }
+yield;
 // Concentric cannon pinion and seconds arbor pass through the dial opening.
 disc(center,satin,.071,.241,.2);
 ring(center,gold,.026,.056,.097,.318);
@@ -1446,6 +1577,7 @@ hair.scale.set(balanceSize,balanceSize,1);let hairCoil=spiral(hair,blued,.065,.4
 let hairGeo=hairCoil.geometry,hairPos=hairGeo.attributes.position,hairOrigin=hairPos.array.slice();
 hairPos.setUsage(T.DynamicDrawUsage);hairGeo.boundingSphere=new T.Sphere(new V(),.5);
 disc(hair,gold,.071,.039,0);block(hair,steel,.09,.051,.041,0,.427,0,.008);
+yield;
 const bridge=part('bridge','Train bridges','Structure','Machined bridges hold the upper pivots of the wheel train and balance. Their open profiles allow access to bearings and adjustment points.','Supports the upper pivots',[0,0,.177],[0,0,1.25],[1.18,.39,.01]);
 const bridgeShapes=[
  [[.398,.362],[.433,.24],[.833,-.225],[.99,-.251],[1.464,-.091],[1.507,.131],[1.371,.318],[1.249,.19],[.986,.086],[.764,.404],[.655,.891],[.397,.877],[.475,.56]],
@@ -1480,6 +1612,7 @@ const camDrive=live(group(wind,.196,.399,-.148));
 gear(camDrive,.30,36,0,.035,satin,4);
 disc(camDrive,steel,.074,.08,-.021,.055,0);
 for(const [x,y,z] of [[...B,.162],[-.251,-.804,.209],[.196,-.399,.196]])slot(windingFace,x,y,z,.072,.77);
+yield;
 const click=part('click','Click and spring','Winding system','A spring holds the tip against the ratchet. The tooth can advance during winding and cannot roll back under barrel torque.','Retains the wind',[...B,-.292],[-.44,0,-.985],[-.299,.388,0]);
 arc(click,steel,.541,.569,1.13,3.39,.021,0,.003);
 poly(click,gun,[[-.548,-.112],[-.574,.013],[-.513,.069],[-.465,.018],[-.512,-.025]],.03,-.004);
@@ -1489,6 +1622,7 @@ const lever=live(group(pawl));
 ring(lever,satin,.069,.129,.031,0);
 poly(lever,steel,[[.056,.091],[-.014,.441],[-.163,.666],[-.181,.663],[-.155,.565],[-.122,.611],[-.058,.4],[.006,.083]],.023,0);
 poly(lever,satin,[[-.092,-.008],[-.431,.016],[-.672,.099],[-.688,.161],[-.614,.134],[-.632,.115],[-.396,.06],[-.081,.039]],.023,0);
+yield;
 const autoBridge=part('autoBridge','Automatic train bridge','Structure','The plate carries the reduction wheels and the central weight bearing. Recesses leave space for the ratchet, pawl and balance.','Supports the automatic train',[0,0,-.352],[0,0,-2.27],[.707,.402,0]);
 const top=group(autoBridge);top.rotation.x=PI;
 const arch=alpine?1.312:1.213;
@@ -1508,6 +1642,7 @@ for(const [x,y] of [[.417,-.304],[.824,-.628]]){
 for(const [x,y,r] of [[.838,-.952,.048],[1.02,-.362,.042],[.31,-.681,.069],[-.422,.129,.034]]){
  ring(top,steel,r,r+.014,.008,.027,x,y);disc(top,gun,r,.007,.028,x,y)
 }
+yield;
 // An annular dial seat and a stepped movement holder join the works to the case.
 ring(holder,gun,edge-.083,edge+.012,.206,.139);
 ring(holder,steel,edge-.116,edge,.025,.226);
@@ -1521,6 +1656,7 @@ arc(setting,steel,.11,.156,.41,3.7,.03,.028,.003,1.066,.053);
 block(setting,gun,.188,.209,.058,1.106,.014,-.036,.011);
 slot(setting,1.264,.194,.024,.059);
 tube(setting,steel,[new V(.83,.236,.036),new V(.763,.11,.036),new V(.81,-.22,.036),new V(1.307,-.267,.036)],.014);
+yield;
 const motionWorks=part('motionWorks','Motion works','Display','The cannon pinion drives a compound minute wheel. A second reduction turns the hour pipe once for every twelve turns of the minute arbor.','12 to 1 reduction',[0,0,.195],[0,0,1.378],[.316,.188,0]);
 const minuteDrive=live(group(motionWorks,.38,0,0)),hourDrive=live(group(motionWorks));
 gear(minuteDrive,.285,36,0,.014,brass,4);gear(minuteDrive,.076,10,.029,.015,steel,0);
@@ -1550,6 +1686,7 @@ if(!moon){
  }
 }
 
+yield;
 const rotor=part('rotor','Automatic rotor','Winding system','An off-center mass swings as the wrist moves. A central bearing transmits that motion through the reduction wheels to replenish the mainspring.','Converts motion into winding',[0,0,-.47],[0,0,-3.12],[0,-1.256,0]);
 // Stamped winding weight and its central ball race.
 arc(rotor,moon?gold:caseSteel,.993,1.58,PI+.057,TAU-.057,.098,0,.013);
@@ -1585,6 +1722,7 @@ printed(hub,2.88,1.402,0,-.703,.076,(ctx,w)=>{
   ctx.restore()
  }
 },1536);
+yield;
 const movementMount=group(watch);
 movementMount.rotation.z=moon?-Math.atan(2):leather?PI+.424:turtle?PI-.10:PI;
 const depthScale=mm(spec.height)/.814;
@@ -1597,6 +1735,7 @@ movementMount.add(plate,barrel,spring,center,third,fourth,escape,pallet,balance,
 return {center,third,fourth,escape,barrel,spring,balance,pallet,hairPos,hairOrigin,c0,d0,f0,e0,ratchet,rotor,reverser,hairCoil,movementMount,camDrive,lever,setting,minuteDrive,hourDrive,dayDrive}
 }
 const drive=preview&&!moon?{}:(yield* machinery());
+yield;
 const {hairCoil,ratchet,reverser,movementMount}=drive;
 function printed(g,w,h,x,y,z,fn,res=1024){
  res=preview?Math.min(res,384):Math.min(res,mobile?1152:1792);
@@ -1645,6 +1784,7 @@ if(dateRing&&!preview){
 }
 const calendar={day:0,date:5,dayStep:0,dateStep:5};
 if(dateRing)dateRing.rotation.z=calendar.date*TAU/31;
+yield;
 const dial=part('dial',spec.dial+' dial','Display',spec.text,moon?'Open balance aperture':hasDay?'Day and date display':'Date aperture',[0,0,.331],[0,0,2.23],[.788,.571,.012],.014);
 const dialShape=new T.Shape();
 dialShape.absarc(0,0,1.585,0,TAU);
@@ -1657,13 +1797,17 @@ else{
 }
 dialShape.holes.push(aperture);
 const centerHole=new T.Path();centerHole.absarc(0,0,.071,0,TAU,true);dialShape.holes.push(centerHole);
-const matte=new T.MeshPhysicalMaterial({color:0x030508,metalness:.045,roughness:.55,specularIntensity:.048});
+const matte=new T.MeshPhysicalMaterial({color:0x0b0d10,metalness:.10,roughness:.49,specularIntensity:.11});
 if(leather||gmt||pepsi){
  // UVs on the extruded dial are in scene units. Align the radial brushing with the center arbor.
- const radial=ownMap(paint(preview?384:1280,preview?384:1280,(c,w)=>{
+ const field=document.createElement('canvas');
+ field.width=field.height=preview?384:1280;
+ {
+  const c=field.getContext('2d'),w=field.width;
   const base=moon?'#214880':alpine?'#126338':gmt?'#073c89':'#112d57';
   c.fillStyle=base;c.fillRect(0,0,w,w);c.translate(w/2,w/2);
   for(let i=0;i<4600;i++){
+   if(i%1150===0)yield;
    const a=i*TAU/4600;
    const wave=Math.pow(Math.abs(cos(a*2+.55)),4);
    const flute=moon?Math.pow(Math.abs(cos(a*64)),6):0;
@@ -1673,7 +1817,8 @@ if(leather||gmt||pepsi){
   }
   const gradient=c.createRadialGradient(0,0,w*.17,0,0,w*.5);
   gradient.addColorStop(0,'#00000000');gradient.addColorStop(1,moon?'#010717e3':'#00000061');c.fillStyle=gradient;c.fillRect(-w/2,-w/2,w,w)
- }));
+ }
+ const radial=ownMap(field);
  radial.offset.set(.5,.5);radial.repeat.setScalar(1/3.17);
  matte.color.set(0xffffff);matte.map=radial;matte.metalness=.49;matte.roughness=.36;matte.specularIntensity=.17;
  matte.bumpMap=radial;matte.bumpScale=moon?.009:.002
@@ -1694,6 +1839,7 @@ if(moon){
   const rim=wire(glass,silver,.195,.006,.062,1.084,0,64);rim.scale.x=1.45;
  }
 }
+yield;
 const chapterRing=part('chapter','Minute track','Display','A minute scale circles the dial. Longer marks indicate five-minute intervals.', 'Sixty minute divisions',[0,0,.356],[0,0,2.69],[-1.39,.386,.04],.06);
 const minuteInk=alloy(0xaab2bb,.52,.45,{emissive:0x45494d,emissiveIntensity:.54});
 if(!leather){
@@ -1725,6 +1871,7 @@ function scaleText(parent,diameter,z,count,fn){
 if(gmt)scaleText(chapterRing,3.14,.15,24,(c,i)=>{
  c.font='bold .09px Arial';c.fillText(i%2?'•':pad(i||24),0,-1.479)
 });
+yield;
 if(alpine){
  const compass=part('compass','Inner compass','Display','The lower crown turns this compass scale independently. Align the cardinal directions for an approximate sun bearing.','Rotating compass scale',[0,0,.43],[0,0,2.99],[0,1.69,.123],.035);
  ring(compass,alloy(0x102c1b,.44,.41),1.534,1.807,.148,.033);
@@ -1751,6 +1898,7 @@ const brandWidth=moon?.714:alpine?.613:.749;
 printed(dial,brandWidth,brandWidth*.188,0,leather?.714:.563,.029,(ctx,w,h)=>brandMark(ctx,'signature',0,0,w,h,printColor),768);
 if(index<=2){
  printed(dial,.374,.175,0,.359,.026,(ctx,w,h)=>brandMark(ctx,'five',0,0,w,h,printColor),512);
+yield;
 // A continuous script engraving below the pinion.
 printed(dial,.797,.141,0,-.542,.025,(ctx,w,h)=>{
  ctx.scale(w/248,h/45);
@@ -1887,6 +2035,7 @@ if(leather){
  }
  if(alpine)chapterRing.scale.set(1,1,1)
 }
+yield;
 // Articulate each half about its spring bar. Only parts sharing a rigid transform are batched.
 for(const wing of wings){
  const {half,pivot,sign}=wing;
@@ -1930,8 +2079,10 @@ function batch(parent){
  }
 }
 for(let p of components){
+ if(p.i%4===0)yield;
  if(p.g===bracelet){
   for(const {half} of wings){
+   yield;
    half.updateWorldMatrix(true,true);
    const pieces=[];
    half.traverse(o=>{if(o.isMesh)pieces.push(o)});
@@ -1970,6 +2121,7 @@ yield;
 const materials=new Map();
 watch.updateMatrixWorld(true);
 for(let p of components){
+ if(p.i%3===0)yield;
  p.g.traverse(o=>{
   if(!o.isMesh)return;
   if(p.g===bracelet){
@@ -1978,7 +2130,9 @@ for(let p of components){
    for(let i=0;i<pos.count;i++){
     v.fromBufferAttribute(pos,i).applyMatrix4(matrix);
     let z=Math.max(0,-v.z);
-    let a=(.99-.49*smooth(z/2.8))*(1-.29*smooth((.23-Math.abs(v.x))/.45));
+    // Reduce reflected fill inside the loop and retain contact at articulated seams.
+    const tangent=(v.y*o.geometry.attributes.normal.getY(i)+(v.z+2.93)*o.geometry.attributes.normal.getZ(i))/3.54;
+    let a=(1-.36*smooth(z/3.6))*(.94-.23*smooth(-tangent));
     a*=.64+.36*smooth((Math.abs(v.y)-1.85)/.55);
     colors[i*3]=colors[i*3+1]=colors[i*3+2]=a
    }
@@ -1996,8 +2150,12 @@ for(let p of components){
   o.userData.finish=materials.get(key);p.meshes.push(o);
   if(m!==shadowMat&&(!m.transparent||o.userData.optic))pickables.push(o);
   o.material=o.userData.finish.base;
-  o.castShadow=!m.transparent&&p.g!==bracelet;
-  o.receiveShadow=!m.transparent&&p.g!==bracelet
+  o.userData.solid=!m.transparent;
+  o.castShadow=o.receiveShadow=!m.transparent;
+  if(p.g===bracelet&&m.map===brush){
+   const uv=o.geometry.attributes.uv,xyz=o.geometry.attributes.position;
+   for(let i=0;i<uv.count;i++)uv.setXY(i,xyz.getY(i)*.42+xyz.getZ(i)*.16,xyz.getX(i)*.38)
+  }
  })
 }
 // Soft additive halos follow the actual luminous inserts, even in the exploded view.
@@ -2123,47 +2281,83 @@ function finishes(){
 
   if(base.map?.name==="contact")fade*=1-smooth(spread*4);
   for(let m of [base,hi]){
-   let transparentNow=transparent||fade<.999;
-   m.opacity=opacity*fade;
-   if((p.g===glass||p.id==='window')&&m.isShaderMaterial)m.uniforms.glare.value=(motion.night?0:fade)*(m===hi?2.6:1);
-   if(m===hi&&p.fade<1)m.opacity=Math.max(m.opacity,opacity*.62);
+   let transparentNow=transparent||fade<.999||blueMix>0&&blueMix<1;
+   m.opacity=opacity*fade*(renderWire?1:1-smooth(blueMix));
+   if((p.g===glass||p.id==='window')&&m.isShaderMaterial)m.uniforms.glare.value=(1-smooth(blueMix))*(1-dimming)*fade*(m===hi?1.36:1);
+   if(m===hi&&p.fade<1)m.opacity=Math.max(m.opacity,opacity*.62*(1-smooth(blueMix)));
    if(m.transparent!==transparentNow){m.transparent=transparentNow;m.needsUpdate=true}
    m.depthWrite=depthWrite&&fade>.99
   }
  }
  for(let p of components)for(let o of p.meshes){
   const {base,hi,original}=o.userData.finish,hot=p===hover||p===picked||p===storyFocus;
-   if(!motion.night&&base.color&&original.color)base.color.copy(original.color).multiplyScalar(picked&&p!==picked&&!rearIds.has(picked.id)?.8:1);
-  if(o===sheen){o.visible=!motion.blue&&!motion.night;o.material=hot?hi:base;continue}
-  o.visible=motion.blue?(!o.userData.finish.transparent&&(!xlevel||p.fade>.35||spread>.4||hot)):base.opacity>.0001;
-  o.material=motion.blue?(hot?lineHot:lineMat):(hot?hi:base)
+   if(!motion.night&&dimming===0&&base.color&&original.color)base.color.copy(original.color).multiplyScalar(picked&&p!==picked&&!rearIds.has(picked.id)?.8:1);
+  if(o.userData.solid){
+    o.castShadow=base.opacity>.8;
+    o.receiveShadow=base.opacity>.66&&studioShadow.value>.002
+   }
+   if(o===sheen){o.visible=!renderWire;o.material=hot?hi:base;continue}
+  o.visible=renderWire?(!o.userData.finish.transparent&&(!xlevel||p.fade>.35||spread>.4||hot)):base.opacity>.0001;
+  o.material=renderWire?(hot?lineHot:lineMat):(hot?hi:base)
  }
+}
+// Each layer has its own progress, computed directly from the master slider.
+// Delays follow the axial stacking order, so a lower part never passes its cover.
+const leads={
+ crown:.146,stem:.25,aux:.16,compass:.109,glass:0,bezel:.028,seconds:.052,minutes:.079,hours:.105,gmt:.11,chapter:.12,indices:.131,
+ dial:.15,date:.169,day:.18,transfer:.189,calendarWorks:.194,keyless:.205,
+ screws:.184,jewels:.204,bridge:.218,motionWorks:.222,hair:.224,balance:.25,
+ fourth:.258,pallet:.26,center:.265,lid:.278,spring:.293,escape:.3,
+ third:.34,barrel:.32,plate:.297,wind:.312,click:.304,pawl:.302,
+ autoBridge:.276,rotor:.244,window:.201,back:.176,case:.195,holder:.23,strap:.18,clasp:.15
+};
+function phaseFor(id,f){
+ if(!f||f>=1)return f;
+ const lead=leads[id]??.22;
+ return smooth((f-lead)/.66)
 }
 function separate(f){
  spread=f;
- for(let p of components)p.g.position.copy(p.base).addScaledVector(p.travel,f);
- // A relative position target translates each rigid link independently in three draw calls.
- for(const mesh of byId.strap.meshes)if(mesh.morphTargetInfluences)mesh.morphTargetInfluences[0]=f
+ for(const p of components)p.g.position.copy(p.base).addScaledVector(p.travel,phaseFor(p.id,f));
+ for(const mesh of byId.strap.meshes)if(mesh.morphTargetInfluences)mesh.morphTargetInfluences[0]=phaseFor('strap',f)
 }
+
+
+let dimming=0,blueMix=0,renderWire=false;
 function setNight(active){
  motion.night=active;
  app.classList.toggle('night',active);
  $('#lume').setAttribute('aria-pressed',String(active));
- renderer.toneMappingExposure=active?.088:.94;
- for(const {mat,glows,color,emission,strength} of nightMaterials){
-  mat.color.copy(color);
-  if(active&&!glows)mat.color.multiplyScalar(mat.isMeshBasicMaterial?.12:.17);
-  if(!emission)continue;
-  mat.emissive.copy(emission);
-  mat.emissiveIntensity=strength;
-  if(active&&glows){
-   mat.emissive.set(0x19ffad);
-   mat.emissiveIntensity=5.4
-  }
- }
- for(const patch of glowPatches)patch.visible=active;
  dirty=true
 }
+function lightBlend(dt){
+ const goal=motion.night?1:0,wire=motion.blue?1:0;
+ const diff=Math.abs(dimming-goal)+Math.abs(blueMix-wire);
+ if(diff>0){
+  dimming=reduced?goal:dimming+clamp(goal-dimming,-dt*1.48,dt*1.48);
+  blueMix=reduced?wire:blueMix+clamp(wire-blueMix,-dt*2.15,dt*2.15);
+  dirty=true;
+  const level=smooth(dimming);
+  $('#nightField').style.opacity=level;
+  $('#printField').style.opacity=smooth(blueMix);
+  for(const {mat,glows,color,emission,strength} of nightMaterials){
+   mat.color.copy(color);
+   if(!glows)mat.color.multiplyScalar(lerp(1,mat.isMeshBasicMaterial?.097:.148,level));
+   if(emission&&glows){
+    mat.emissive.copy(emission).lerp(nightColor,level);
+    mat.emissiveIntensity=lerp(strength,5.9,level*level)
+   }
+  }
+  for(const patch of glowPatches){patch.visible=level>.002;patch.material.opacity=level}
+ }
+ const level=smooth(dimming);
+ const expo=inLab?1:studioIntro;
+ renderer.toneMappingExposure=(.18+.72*expo)*Math.exp(-2.18*level);
+ keyLight.intensity=1.66+.52*(1-expo);
+ renderWire=blueMix>=1;
+ lineMat.opacity=.39*smooth(blueMix);lineHot.opacity=.89*smooth(blueMix)
+}
+const nightColor=new T.Color(0x2bf8b2);
 $('#lume').onclick=()=>{
  manual();
  if(motion.blue)setMode('blue',false);
@@ -2260,11 +2454,11 @@ function adjustWatch(dt){
  knob.rotation.x=windAngle;
  const base=byId.crown.base;
  const distance=settle(crown.userData.out||0,(unscrewed?.19:0)+stemStop*.083,dt);
- byId.stem.g.position.copy(byId.stem.base).addScaledVector(byId.stem.travel,spread);
+ byId.stem.g.position.copy(byId.stem.base).addScaledVector(byId.stem.travel,phaseFor('stem',spread));
  byId.stem.g.position.x+=distance*cos(crown.rotation.z);
  byId.stem.g.position.y+=distance*sin(crown.rotation.z)
  crown.userData.out=distance;
- crown.position.copy(base).addScaledVector(byId.crown.travel,spread);
+ crown.position.copy(base).addScaledVector(byId.crown.travel,phaseFor('crown',spread));
  crown.position.x+=distance*cos(crown.rotation.z);
  crown.position.y+=distance*sin(crown.rotation.z)
 }
@@ -2275,7 +2469,7 @@ function winding(dt){
  // Pendulum in the movement's own plane. A wrist turn accelerates the eccentric mass.
  // Project gravity onto the local winding plane. Edge-on tilts reduce the torque.
  const parentAngle=movementMount.rotation.z+watch.rotation.z;
- const gravity=inLab?Math.sqrt(Math.max(0,1-camera.position.clone().sub(controls.target).normalize().y**2)):1;
+ const gravity=inLab?Math.sqrt(Math.max(0,1-eyeVector.subVectors(camera.position,controls.target).normalize().y**2)):1;
  const roll=inLab?Math.atan2(camera.position.x-controls.target.x,camera.position.z-controls.target.z):watch.rotation.z;
  if(!dt){lastRoll=roll;rotorVelocity=0;previousWind=windAngle}
  const change=Math.atan2(sin(roll-lastRoll),cos(roll-lastRoll));
@@ -2332,39 +2526,69 @@ function tick(dt){
 }
 tick(0);
 // The offline controller implements the same single-pointer orbit and pinch gestures without a network.
-function localOrbit(){
- const fingers=new Map();
- let previous=0;
- function zoom(s){
-  const relative=camera.position.clone().sub(controls.target);
-  camera.position.copy(controls.target).add(relative.setLength(clamp(relative.length()*s,controls.minDistance,controls.maxDistance)))
+// OrbitControls owns drags on the CDN path. Wheel and pinch share one
+// continuous log-radius integrator with the embedded, offline orbit controller.
+const dragPoints=new Map(),orbitAngles=new T.Spherical(),orbitVector=new V();
+let zoomLog=0,dragDX=0,dragDY=0,priorGap=0;
+function cancelMomentum(){
+ zoomLog=dragDX=dragDY=0;
+ if(controls?.enableDamping){
+  // Drain the residual spherical delta without changing the current pose.
+  const pos=camera.position.clone();
+  controls.enableDamping=false;controls.update();camera.position.copy(pos);
+  camera.lookAt(controls.target);controls.enableDamping=true
  }
- function gap(){let a=[...fingers.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}
- canvas.addEventListener('pointerdown',e=>{
-  if(!inLab)return;canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2)previous=gap()
- });
- canvas.addEventListener('pointermove',e=>{
-  if(!inLab||!fingers.has(e.pointerId))return;
-  let p=fingers.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-  if(fingers.size===2){let d=gap();if(previous&&d)zoom(previous/d);previous=d}
-  else if(fingers.size===1){
-   let s=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-   s.theta-=dx*3.8/innerHeight;s.phi=clamp(s.phi-dy*3.8/innerHeight,.015,PI-.015);camera.position.setFromSpherical(s).add(controls.target)
-  }
- });
- for(let ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,e=>fingers.delete(e.pointerId));
- canvas.addEventListener('wheel',e=>{if(!inLab)return;e.preventDefault();zoom(Math.exp(clamp(e.deltaY*(e.deltaMode?16:1),-220,220)*.0012))},{passive:false});
- return {target:new V(),update(){camera.lookAt(this.target)}}
 }
+function dolly(e){
+ e.preventDefault();
+ zoomLog=clamp(zoomLog+clamp(e.deltaY*(e.deltaMode?16:1),-220,220)*.00118,-1.25,1.25)
+}
+function fingerDistance(){
+ const [a,b]=dragPoints.values();return Math.hypot(a.x-b.x,a.y-b.y)
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(!inLab)return;
+ canvas.setPointerCapture(e.pointerId);dragPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(dragPoints.size===2){priorGap=fingerDistance();if(down)down.drag=true}
+});
+canvas.addEventListener('pointermove',e=>{
+ const p=dragPoints.get(e.pointerId);if(!inLab||!p)return;
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(dragPoints.size===2){
+  const d=fingerDistance();if(priorGap>0&&d>0)zoomLog=clamp(zoomLog+Math.log(priorGap/d),-1.25,1.25);priorGap=d
+ }else if(!OrbitControls&&dragPoints.size===1){
+  dragDX-=dx*3.82/H;dragDY-=dy*3.82/H
+ }
+});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>dragPoints.delete(e.pointerId));
+function localOrbit(){return {target:new V(),update(){camera.lookAt(this.target)}}}
+function orbitFrame(dt){
+ if(controls.enableDamping)controls.dampingFactor=1-Math.exp(-Math.max(.001,dt)*19);
+ if(!focusMove&&!cameraMove&&!motion.auto&&(zoomLog||dragDX||dragDY)){
+  const f=reduced?1:1-Math.exp(-dt*21);
+  orbitAngles.setFromVector3(orbitVector.subVectors(camera.position,controls.target));
+  orbitAngles.theta+=dragDX*f;orbitAngles.phi=clamp(orbitAngles.phi+dragDY*f,.025,PI-.025);
+  const near=spread>.05&&!picked?2.76+spread*4.6:2.76;
+  orbitAngles.radius=clamp(orbitAngles.radius*Math.exp(zoomLog*f),near,controls.maxDistance);
+  camera.position.setFromSpherical(orbitAngles).add(controls.target);
+  zoomLog*=1-f;dragDX*=1-f;dragDY*=1-f;
+  if(Math.abs(zoomLog)<.0001)zoomLog=0;
+  if(Math.abs(dragDX)+Math.abs(dragDY)<.0001)dragDX=dragDY=0
+ }
+}
+
+
 let controls=OrbitControls?new OrbitControls(camera,canvas):localOrbit();
-controls.enablePan=false;controls.enableDamping=false;controls.rotateSpeed=.63;controls.zoomSpeed=.92;
+controls.enablePan=false;controls.enableZoom=false;controls.enableDamping=!!OrbitControls&&!reduced;controls.dampingFactor=.23;controls.rotateSpeed=.63;controls.zoomSpeed=.92;
 controls.minDistance=2.75;controls.maxDistance=Math.max(76,innerHeight/innerWidth*33);
-let W,H,narrow,short,floor,diam,home,shift,up,dpr;
+let quality=1,goodSamples=0,badSamples=0;
+let W,H,narrow,short,floor,diam,home,shift,up,dpr,maxDpr,frameDt=1/60,studioIntro=1,shadowPoseChanged=true;
 function size(){
  dirty=true;const old=home?wideDistance(spread):0;
  W=app.clientWidth;H=app.clientHeight;short=H<=650&&W>H;narrow=!short&&(W<=800||W<=H);
  floor=inLab?$('#foot').getBoundingClientRect().top:H-70;app.style.setProperty('--bottom',(H-floor)+'px');
- dpr=Math.min(devicePixelRatio,mobile?1.65:2,Math.sqrt((software?580000:2750000)/(W*H)));
+ maxDpr=Math.min(devicePixelRatio,mobile?1.65:2,Math.sqrt((software?580000:2750000)/(W*H)));
+ dpr=maxDpr*quality;
  renderer.setPixelRatio(dpr);renderer.setSize(W,H,false);
  diam=narrow?Math.min(W*.782,(floor-96)*.71):Math.min(W*.443,H*(short?.64:.672));
  home=2.108*H/diam/Math.tan(camera.fov*PI/360)+.35;
@@ -2378,6 +2602,7 @@ function size(){
  if(tagSlots.length)makeTags();
  updateLength()
 }
+let framingActive=false;
 function framing(f){
  const approach=smooth((.93-camera.position.length()/home)/.13);
  const horiz=shift*(1-smooth(f*2))*(1-approach),vert=up-(narrow?.028:0)*smooth(f);
@@ -2387,7 +2612,10 @@ function framing(f){
  const py=panel&&sheet?clamp((H-panel.top-54)/(2*H),.05,.315):0;
  const dx=panel?px:viewMode?0:horiz;
  const dy=panel?(sheet?py:.025):viewMode?.027:vert;
- camera.setViewOffset(W,H,-W*dx,H*dy,W,H)
+ const mix=reduced||!camera.view?1:1-Math.exp(-16*frameDt);
+ const ox=camera.view?-camera.view.offsetX/W:dx,oy=camera.view?camera.view.offsetY/H:dy;
+ framingActive=Math.abs(ox-dx)*W+Math.abs(oy-dy)*H>.09;
+ frameOffset(framingActive?lerp(ox,dx,mix):dx,framingActive?lerp(oy,dy,mix):dy)
 }
 function position(a,e,d){camera.position.set(d*cos(e)*sin(a),d*sin(e),d*cos(e)*cos(a));camera.lookAt(0,0,0)}
 // Continuous orbit and dolly. Time intervals leave each change of state visible before the next.
@@ -2424,8 +2652,8 @@ function setMode(key,b){
 function setAuto(value,blend=true){
  labBlend=0;
  if(value){
-  openBack=false;viewMode='';toggleViews(false);
-  if(blend)transition={pos:camera.position.clone(),f:spread,x:xlevel,t:0};
+  cancelMomentum();openBack=false;viewMode='';toggleViews(false);
+  if(blend&&!reduced)transition={pos:camera.position.clone().sub(controls.target),origin:controls.target.clone(),f:spread,x:xlevel,t:0};
   else transition=null;
   animation=xmove=cameraMove=null;chapter=lastPage=-1;
   closePanel();focusMove=null;controls.target.set(0,0,0);setNight(false);setMode('blue',false);setMode('slow',false);speedUI()
@@ -2437,7 +2665,7 @@ function manual(cancelCamera=false){
   setAuto(false);setMode('xray',xlevel>.47);setMode('explode',spread>.002);
   if(xlevel>0&&xlevel<1)xmove={from:xlevel,to:+motion.xray,t:0}
  }
- if(cancelCamera){cameraMove=null;focusMove=null}
+ if(cancelCamera){cameraMove=null;focusMove=null;cancelMomentum()}
 }
 function wideDistance(f){return lerp(home,home*(narrow?2.79:1.76),f)}
 let transition=null;
@@ -2462,22 +2690,22 @@ function runShow(dt=0){
   let sp=new T.Spherical().setFromVector3(transition.pos);
   let diff=Math.atan2(sin(a-sp.theta),cos(a-sp.theta));
   a=sp.theta+diff*k;e=lerp(PI/2-sp.phi,e,k);d=lerp(sp.radius,d,k);
+  controls.target.copy(transition.origin).multiplyScalar(1-k);
   f=lerp(transition.f,f,k);x=lerp(transition.x,x,k);
   if(k>=1)transition=null
  }
- position(a,e,d);separate(f);xlevel=x;readout();distanceUI()
+ position(a,e,d);camera.position.add(controls.target);separate(f);xlevel=x;readout();distanceUI()
 }
 function changeSpread(to,direct=false){
  openBack=false;viewMode='';
   if(picked){
    initialPose=focusMove=null;
-   controls.target.set(0,0,0);
    closePanel()
   }
  const from=spread;dirty=true;
  setMode('explode',to>0);
  let endDist=wideDistance(to);
- let p=new T.Spherical().setFromVector3(camera.position);
+ let p=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
  let az=to>0?(p.theta>=0?1:-1)*1.118:.405,el=to>0?-.48:-.253;
  if(direct){
   let z=(to-from)/(to>=from?1-from||1:from||1);
@@ -2486,9 +2714,10 @@ function changeSpread(to,direct=false){
    let d=slideStart;az=d.az;el=d.el;endDist=lerp(d.dist,wideDistance(to),Math.abs(to-d.f)/(to>=d.f?1-d.f||1:d.f||1));
    let k=to>=d.f?(to-d.f)/(1-d.f||1):(d.f-to)/(d.f||1);
    az+=Math.atan2(sin((to>=d.f?1.1:.405)-az),cos((to>=d.f?1.1:.405)-az))*k;
+   controls.target.copy(d.origin).multiplyScalar(1-k);
    el=lerp(el,to>=d.f?-.48:-.253,k)
-  }else{az=lerp(p.theta,az,mix);el=lerp(PI/2-p.phi,el,mix)}
-  animation=cameraMove=null;position(az,el,clamp(endDist,3.4,controls.maxDistance));separate(to)
+  }else{controls.target.multiplyScalar(1-mix);az=lerp(p.theta,az,mix);el=lerp(PI/2-p.phi,el,mix)}
+  animation=cameraMove=null;position(az,el,clamp(endDist,3.4,controls.maxDistance));camera.position.add(controls.target);separate(to)
  }else{
   animation={from,to,t:0};
   cameraTo(az,el,endDist,1.45)
@@ -2496,8 +2725,8 @@ function changeSpread(to,direct=false){
  distanceUI()
 }
 function cameraTo(a,e,r,duration){
- let p=new T.Spherical().setFromVector3(camera.position);
- cameraMove={a:p.theta,e:PI/2-p.phi,r:p.radius,da:Math.atan2(sin(a-p.theta),cos(a-p.theta)),de:e,dr:r,duration,t:0}
+ let p=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+ cameraMove={origin:controls.target.clone(),a:p.theta,e:PI/2-p.phi,r:p.radius,da:Math.atan2(sin(a-p.theta),cos(a-p.theta)),de:e,dr:r,duration,t:0}
 }
 function manualFrame(dt){
  if(animation){
@@ -2506,7 +2735,10 @@ function manualFrame(dt){
  }
  if(cameraMove){
   let c=cameraMove;c.t+=dt;let k=smooth(c.t/c.duration);
-  position(c.a+c.da*k,lerp(c.e,c.de,k),lerp(c.r,c.dr,k));if(k===1)cameraMove=null
+  controls.target.copy(c.origin).multiplyScalar(1-k);
+  position(c.a+c.da*k,lerp(c.e,c.de,k),lerp(c.r,c.dr,k));
+  camera.position.add(controls.target);
+  if(k===1)cameraMove=null
  }
  if(xmove){
   let v=xmove;v.t+=dt;let k=smooth(v.t/.76);xlevel=lerp(v.from,v.to,k);if(k===1)xmove=null
@@ -2520,16 +2752,16 @@ function speedUI(){
  let r=$('#speed');rate=+r.value/100;r.style.setProperty('--p',((r.value-5)/295*100)+'%');r.nextElementSibling.textContent=+(rate*(motion.slow?.1:1)).toFixed(3)+'×'
 }
 $('#distance').onpointerdown=()=>{
- manual(true);let s=new T.Spherical().setFromVector3(camera.position);
- slideStart={az:s.theta,el:PI/2-s.phi,dist:s.radius,f:spread};animation=null
+ manual(true);let s=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+ slideStart={origin:controls.target.clone(),az:s.theta,el:PI/2-s.phi,dist:s.radius,f:spread};animation=null
 };
 $('#distance').oninput=e=>{manual(true);changeSpread(+e.target.value/100,true)};
 $('#distance').onchange=()=>slideStart=null;
 $('#speed').oninput=()=>{manual();setMode('sim',true);speedUI()};
 function toggle(key){
- labBlend=0;manual();
+ labBlend=0;manual();cancelMomentum();
  if(['explode','reset'].includes(key)){
-  initialPose=null;focusMove=null;controls.target.set(0,0,0)
+  initialPose=null;focusMove=null
  }
  if(key==='reset'){
   openBack=false;viewMode='';toggleViews(false);clearSettings();setNight(false);bezelTarget=bezel.rotation.z=0;
@@ -2600,13 +2832,18 @@ function projectAnchor(part){
  }
  return tmp.applyMatrix4(part.g.matrixWorld).project(camera)
 }
+// Preserve side assignment while orbiting. Anchors continue to follow the part.
+function labelOrder(axis){
+ for(const tag of tagSlots)if(tag.locked===undefined)tag.locked=tag[axis];
+ return tagSlots.slice().sort((a,b)=>a.locked-b.locked)
+}
 function phoneTags(){
  // Short top and bottom rows leave the center of the handset clear.
  const topSpace=Math.max(107,H*.137),bottomSpace=floor-38;
- let sorted=tagSlots.slice().sort((a,b)=>a.y-b.y);
+ const sorted=labelOrder('y');
  let split=Math.ceil(sorted.length/2);
  for(let side of [0,1]){
-  let items=(side?sorted.slice(split):sorted.slice(0,split)).sort((a,b)=>a.x-b.x);
+  let items=(side?sorted.slice(split):sorted.slice(0,split)).sort((a,b)=>(a.row??=a.x)-(b.row??=b.x));
   if(!items.length)continue;
   if(items.length===4){
    const routing=side?[1,2,0,3]:[0,3,1,2];
@@ -2636,14 +2873,14 @@ function layoutTags(){
   q.valid=tmp.z<1&&tmp.z>-1&&q.x>0&&q.x<W&&q.y>0&&q.y<floor
  }
  if(narrow)return phoneTags();
- let sorted=tagSlots.slice().sort((a,b)=>a.x-b.x);
+ const sorted=labelOrder('x');
  let top=short?85:Math.max(135,H*.047+98),low=floor-(short?46:92),margin=W*(narrow?.024:.043);
  for(let l=0;l<2;l++){
   let split=Math.ceil(sorted.length/2);
-  let s=(l?sorted.slice(split):sorted.slice(0,split)).sort((a,b)=>a.y-b.y);
+  let s=(l?sorted.slice(split):sorted.slice(0,split)).sort((a,b)=>(a.row??=a.y)-(b.row??=b.y));
   let cursor=top;
   let gap=Math.min(14,Math.max(2,(low-top-s.reduce((a,q)=>a+q.h,0))/Math.max(1,s.length-1)));
-  for(let q of s){q.pos=Math.max(cursor,q.y-q.h/2);cursor=q.pos+q.h+gap}
+  for(let q of s){q.aim=lerp(q.aim??q.y,q.y,reduced?1:.39);q.pos=Math.max(cursor,q.aim-q.h/2);cursor=q.pos+q.h+gap}
   cursor=low;
   for(let q of s.reverse()){
    let {btn,line,dot,w,h,x,y,p}=q,py=Math.min(cursor-h,q.pos),px=l?W-w-margin:margin;
@@ -2660,7 +2897,7 @@ $('#backpage').onclick=()=>pageBy(-1);$('#nextpage').onclick=()=>pageBy(1);
 let returnLabels=false;
 const rearIds=new Set(['back','window','clasp','rotor','autoBridge','plate','wind','click','pawl','holder','balance','hair']);
 let openBack=false,liftBack=0,openBand=0,viewMode='';
-const hingeAxis=new V(1,0,0),tmpClasp=new V();
+const hingeAxis=new V(1,0,0),tmpClasp=new V(),eyeVector=new V();
 function casePose(dt){
  const open=openBack?1:0;
  const old=liftBack;
@@ -2670,24 +2907,24 @@ function casePose(dt){
  
  for(const id of ['back','window']){
   const p=byId[id];if(!p)continue;
-  p.g.position.copy(p.base).addScaledVector(p.travel,spread);
+  p.g.position.copy(p.base).addScaledVector(p.travel,phaseFor(p.id,spread));
   // The rear observer looks along +Z. Counter-clockwise from that side is negative here.
   p.g.rotation.z=-turn*TAU*2.5;
   p.g.position.z-=turn*.16+lift*1.72;
   p.g.position.x+=lift*4.12
  }
  // Open the two strap halves before the line of sight crosses the case.
- const eye=camera.position.clone().sub(controls.target).normalize();
- const rear=smooth((.21-eye.z)/.57);
+ const eye=eyeVector.subVectors(camera.position,controls.target).normalize();
+ const rear=smooth((.255-eye.z)/.56);
  const want=picked?.id==='clasp'?0:Math.max(rear,smooth(spread*4),liftBack);
- const was=openBand;openBand=reduced?want:Math.max(rear>.84&&want>0?.9:0,settle(openBand,want,dt));
+ const was=openBand;openBand=reduced?want:settle(openBand,want,dt);
  if(was!==openBand)dirty=true;
  const angle=openBand*1.27;
  for(const {sign,hinge} of active.wings)hinge.rotation.x=sign*angle;
  const c=byId.clasp,arm=active.wings.find(x=>x.sign===1);
  tmpClasp.copy(c.base).sub(arm.pivot).applyAxisAngle(hingeAxis,angle).add(arm.pivot);
- c.g.position.copy(tmpClasp).addScaledVector(c.travel,spread);c.g.rotation.x=angle;
- if(old!==liftBack||was!==openBand)renderer.shadowMap.needsUpdate=true
+ c.g.position.copy(tmpClasp).addScaledVector(c.travel,phaseFor('clasp',spread));c.g.rotation.x=angle;
+ if(old!==liftBack||was!==openBand)shadowPoseChanged=true
 }
 function resetCase(){
  openBack=false;liftBack=openBand=0;viewMode='';
@@ -2814,7 +3051,7 @@ window.addEventListener('keydown',e=>{
 const ray=new T.Raycaster(),cursor=new T.Vector2();
 function hit(x,y){
  cursor.set(2*x/W-1,1-2*y/H);ray.setFromCamera(cursor,camera);
- const hits=ray.intersectObjects(pickables,false);
+ const hits=ray.intersectObjects(pickables.filter(o=>o.visible&&o.parent.visible&&o.parent.parent?.visible!==false),false);
  for(let h of hits){
   let p=h.object.userData.finish.p;
   let valid=true;
@@ -2833,7 +3070,7 @@ function setHover(p,x,y){
  tooltip.style.display=p&&x!==undefined&&!motion.labels&&p!==picked?'block':'none';
  if(p&&x!==undefined){tooltip.textContent=p.name;tooltip.style.left=Math.min(x+16,W-164)+'px';tooltip.style.top=Math.max(y-37,4)+'px'}
 }
-let down=null,queue=null;
+let down=null,queue=null,lastHit=0;
 canvas.addEventListener('pointerdown',e=>{
  if(!inLab)return;labBlend=0;manual(true);setHover(null);queue=null;
  if(down){down.drag=true;return}down={x:e.clientX,y:e.clientY,drag:false}
@@ -2848,7 +3085,7 @@ canvas.addEventListener('pointerup',e=>{
 });
 canvas.addEventListener('pointercancel',()=>down=null);
 canvas.addEventListener('pointerleave',()=>{setHover(null);queue=null});
-canvas.addEventListener('wheel',()=>{if(!inLab)return;labBlend=0;manual(true);setHover(null)},{passive:true});
+canvas.addEventListener('wheel',e=>{if(!inLab)return;labBlend=0;manual();cameraMove=focusMove=null;setHover(null);dolly(e)},{passive:false});
 // Native page travel is measured in screens. The collection has a short resting interval.
 const widePhone=matchMedia('(orientation:portrait),(max-width:740px) and (min-height:611px)');
 const stories=[
@@ -2882,7 +3119,7 @@ function travel(to,instant=false){
 function historyRef(id){
  if(location.hash!=='#'+id)history.pushState(null,'','#'+id)
 }
-function present(){
+function present(spec=active.spec,current=active.index){
  $('#name').textContent=spec.name;
  $('#series').textContent=spec.series;
  $('#reference').textContent=spec.ref;
@@ -2908,50 +3145,139 @@ function showSpecs(value){
 }
 $('#specs').onclick=()=>showSpecs(!$('#product').classList.contains('expanded'));
 function resetRotation(){zoomTarget=1;userAngle=userTilt=0}
+// Keep the displayed watch alive until the next set of meshes and textures is ready.
+// A second click can replace construction, or queue one destination during a glide.
 function requestWatch(n,history=true){
- waitingLab=false;
+ const request=n;
  n=(n+catalogue.length)%catalogue.length;
+ if(history)waitingLab=false;
  if(inLab)leaveLab(false);
  if(history)historyRef(catalogue[n].ref);
- showSpecs(false);resetRotation();selected=n;
+ showSpecs(false);selected=n;
  if(screen<.83||screen>1.46)travel(1);
- if(n===current&&!swap)return;
- if(!cache.has(n)&&!pending.has(n))pending.set(n,construct(n));
- for(const [key] of pending)if(key!==n)pending.delete(key);
- if(!swap)swap={time:0,changed:false,sign:(n-current+6)%6<=3?1:-1};
- if(swap.changed&&n!==current)swap.time=Math.max(.65,swap.time)
+ for(const [i,button] of [...rail.children].entries())button.toggleAttribute('data-pending',n!==current&&i===n);
+ if(swap?.incoming)return;
+ if(swap?.prepared&&!cache.has(swap.index))swap.prepared.dispose();
+ for(const it of pending.values())it.return();
+ pending.clear();swap=null;
+ if(n===current)return;
+ if(!cache.has(n))pending.set(n,construct(n));
+ const sign=request<0?-1:request>=catalogue.length?1:((n-current+6)%6<=3?1:-1);
+ swap={time:0,sign,index:n,prepared:null,incoming:null,warm:false,settleUntil:0};
 }
 function nextWatch(d){requestWatch(selected+d)}
-function prepareSwitch(){
- if(pending.has(selected)){
-  const build=pending.get(selected),end=performance.now()+(prevFrameSlow?120:9);
+function prepareSwitch(job){
+ if(job.prepared)return;
+ const build=pending.get(job.index);
+ if(build){
+  const end=performance.now()+(prevFrameSlow?2.4:4.2);
   do{
    const step=build.next();
-   if(step.done){cache.set(selected,step.value);pending.delete(selected);break}
+   if(step.done){job.prepared=step.value;pending.delete(job.index);break}
   }while(performance.now()<end)
+ }else job.prepared=cache.get(job.index);
+ if(!job.prepared)return;
+ const m=job.prepared;
+ if(!cache.has(job.index)){
+  // The catalogue reuses the current shader programs. Avoid blocking the render
+  // thread on WebGL program-status polling when a model is selected.
+  job.upload=[];
+  m.watch.traverse(o=>{if(o.isMesh&&o.visible){job.upload.push(o);o.visible=false}})
  }
+ job.warm=true
 }
+const travelAxis=new V(),tiltAxis=new V(0,1,0),travelTurn=new T.Quaternion();
 function switchFrame(dt){
  if(!swap)return 0;
- prepareSwitch();
- const ready=cache.has(selected);
- if(!ready&&!swap.changed)swap.time=Math.min(.292,swap.time+dt);
- else swap.time+=reduced?1.2:dt;
- if(swap.time>=.55&&!swap.changed&&ready){
-  swap.changed=true;activate(cache.get(selected));clearSettings();present();
-  elapsed=rotorAngle=ratchet.rotation.z=0;tick(0);dirty=true;storyIndex=-1;
-  rotation=tilt=userAngle=userTilt=0;
-  if(!reduced)swap.time=.55
+ const job=swap;
+ if(!job.incoming){
+  prepareSwitch(job);
+  if(job.upload?.length){
+   // Upload a handful of meshes into a tiny scissored area before the full
+   // scene clears it. This exercises the same lights, shader keys and output.
+   const source=job.prepared.watch;
+   const ready=[],shadow=renderer.shadowMap.needsUpdate;
+   let vertices=0;
+   do{
+    const o=job.upload.pop();
+    o.visible=true;ready.push(o);vertices+=o.geometry.attributes.position.count;
+    if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
+    if(o.material.map?.image?.width>=768)break
+   }while(job.upload.length&&vertices<37000&&ready.length<15);
+   watch.visible=false;scene.add(source);
+   renderer.shadowMap.needsUpdate=false;
+   renderer.setScissor(0,0,1,1);renderer.setScissorTest(true);
+   renderer.render(scene,thumbCamera);
+   renderer.setScissorTest(false);renderer.shadowMap.needsUpdate=shadow;
+   source.removeFromParent();watch.visible=true;
+   for(const o of ready)o.visible=false;
+   if(!job.upload.length){
+    for(const p of job.prepared.components)for(const o of p.meshes)o.visible=true;
+    // Give submitted uploads time to finish before moving either watch.
+    job.settleUntil=performance.now()+(reduced?0:35)
+   }
+   return 0
+  }
+  if(!job.warm||labBlend||liftBack||blueMix||dimming||performance.now()<job.settleUntil)return 0;
+  job.incoming=job.prepared;
+  const m=job.incoming;
+  scene.add(m.watch);
+  m.watch.visible=true;
+  m.movementMount.visible=m.rotor.visible=true;
+  for(const p of m.components){
+   p.g.position.copy(p.base);
+   for(const o of p.meshes)if(o.morphTargetInfluences)o.morphTargetInfluences[0]=0
+  }
+  for(const k of ['hours','minutes','seconds'])m[k].rotation.z=active[k].rotation.z;
+  job.from=new T.Color(spec.color);job.to=new T.Color(m.spec.color);job.tint=new T.Color();
+  app.classList.add('changing');
  }
- const phase=gsapEase(clamp(swap.time/1.1));
- const amount=sin(phase*PI);
- $('#titleBlock').style.opacity=$('#details').style.opacity=String(1-smooth((amount-.2)/.77));
- if(swap.time>=1.1&&swap.changed){
-  swap=null;if(selected!==current)requestWatch(selected,false);
+ job.time=clamp(job.time+(reduced?1:dt/.95));
+ const t=job.time,k=smooth(t);
+ if(!job.changed&&t>=.5){
+  job.changed=true;
+  const next=job.incoming.spec;
+  present(next,job.index);
+ }
+ canvas.style.setProperty('--end-alpha',String(1-ease(t,0,.27)+ease(t,.73,1)));
+ const dim=1-ease(t,.09,.47)+ease(t,.52,.91);
+ $('#titleBlock').style.opacity=$('#details').style.opacity=String(dim);
+ $('#titleBlock').style.translate='0 '+(job.sign*(t<.5?-1:1)*(1-dim)*9)+'px';
+ app.style.setProperty('--haze',job.tint.lerpColors(job.from,job.to,k).getStyle());
+ if(t===1){
+  const destination=selected,from=watch;
+  from.rotation.set(0,0,-.13);from.position.set(0,0,0);
+  resetCase();job.incoming.watch.rotation.set(0,0,-.13);activate(job.incoming);
+  clearSettings();tick(0);dirty=true;storyIndex=-1;storyFocus=null;
+  swap=null;app.classList.remove('changing');
+  if(destination!==current)requestWatch(destination,false);
+  else for(const button of rail.children)button.removeAttribute('data-pending');
   return 0
  }
- return amount*swap.sign*(swap.changed?-1:1)
+ return sin(PI*k)
 }
+function choreograph(roll){
+ if(!swap?.incoming)return;
+ const k=smooth(swap.time),dir=swap.sign,m=swap.incoming;
+ travelAxis.set(1,0,0).applyQuaternion(camera.quaternion);
+ const width=2*camera.position.length()*Math.tan(camera.fov*PI/360)*W/H;
+ // Constant screen-space clearance in the middle. The ends travel beyond the frustum.
+ const gap=Math.max(5.1,width*.39);
+ const out=gap*k+(width*.76+4-gap)*smooth(Math.max(0,(k-.52)/.48));
+ const into=gap*(1-k)+(width*.76+4-gap)*smooth(Math.max(0,(.48-k)/.48));
+ const place=(obj,x,yaw)=>{
+  obj.position.copy(travelAxis).multiplyScalar(x);
+  obj.rotation.set(0,0,roll+.12*yaw);
+  obj.quaternion.premultiply(travelTurn.setFromAxisAngle(tiltAxis,yaw))
+ };
+ place(watch,-dir*out,-dir*k*.8);
+ place(m.watch,dir*into,dir*(1-k)*.8);
+ for(const id of ['hours','minutes','seconds'])m[id].rotation.z=active[id].rotation.z;
+ for(const {hinge,sign} of m.wings)hinge.rotation.x=sign*openBand*1.27;
+ m.byId.clasp.g.position.copy(byId.clasp.g.position);m.byId.clasp.g.rotation.x=byId.clasp.g.rotation.x;
+}
+
+
 for(const [i,item] of catalogue.entries()){
  const button=document.createElement('button');
  button.setAttribute('aria-label',item.name+' '+item.ref);
@@ -2965,13 +3291,22 @@ for(const [i,item] of catalogue.entries()){
 // on the landing view. Inspection, side views and all transitions keep it resident.
 function updateVisibility(){
  const direction=camera.getWorldDirection(sight).negate();
+ watch.updateWorldMatrix(true,false);
  const normal=axisZ.set(0,0,1).transformDirection(watch.matrixWorld);
+ // Hide the closed movement only on the dial side. The rear window and
+ // the open-heart dial always have a complete movement behind them.
+ if(swap?.incoming){
+  const m=swap.incoming;
+  m.watch.updateWorldMatrix(true,false);
+  const covered=m.index!==5&&direction.dot(incomingAxis.set(0,0,1).transformDirection(m.watch.matrixWorld))>.48;
+  m.movementMount.visible=m.rotor.visible=!covered
+ }
  const obscured=current!==5&&!spread&&!xlevel&&!liftBack&&!openBack&&!picked&&!storyFocus&&
-   !motion.labels&&!motion.blue&&direction.dot(normal)>.94;
+   !motion.labels&&!motion.blue&&direction.dot(normal)>.48;
  movementMount.visible=!obscured;
  rotor.visible=!obscured
 }
-const sight=new V(),axisZ=new V();
+const sight=new V(),axisZ=new V(),incomingAxis=new V();
 const thumbCamera=new T.PerspectiveCamera(31,.75,.1,50);
 thumbCamera.position.set(.01,0,11.77);thumbCamera.lookAt(0,0,0);
 function thumbnailFor(model){
@@ -3007,7 +3342,7 @@ function previews(){
   if(current===i){thumbnailFor(active);return}
   previewTask=construct(i,true)
  }
- const end=performance.now()+(prevFrameSlow?85:7);
+ const end=performance.now()+(prevFrameSlow?1.7:3.25);
  do{
   const step=previewTask.next();
   if(step.done){
@@ -3037,6 +3372,7 @@ for(let i=0;i<stories.length;i++){
  b.onclick=()=>gotoStory(i);$('#steps').append(b)
 }
 function aimAt(destination,target,duration=.84){
+ cancelMomentum();
  focusMove={from:camera.position.clone(),origin:controls.target.clone(),destination,target,t:0,duration};
  cameraMove=null
 }
@@ -3049,26 +3385,32 @@ function enterLab(history=true){
  if(inLab)return;
  if(history)historyRef('mechanism-'+spec.ref);
  pointers.clear();showSpecs(false);
- entryView={x:viewX,y:viewY,roll:watch.rotation.z,f:spread,level:xlevel};
+ entryView={eye:camera.position.clone(),target:lookAtFrame.clone(),x:viewX,y:viewY,roll:watch.rotation.z,f:spread,level:xlevel};
  canvas.style.opacity='1';canvas.style.filter='';$('#nav').style.opacity='';
  inLab=true;labBlend=1;storyFocus=null;
  document.body.style.overflow='hidden';app.classList.add('studio');lab.inert=false;
  for(const element of [cover,collection,story])element.inert=true;
  $('#nav').inert=true;controls.enabled=true;canvas.style.touchAction='none';canvas.tabIndex=0;
  controls.target.set(0,0,0);
- const origin=camera.position.clone();
+ const origin=entryView.eye;
  size();separate(0);xlevel=0;dirty=true;watch.rotation.z=-.285;
  for(const k of ['blue','auto','labels','explode','xray','slow'])setMode(k,false);
  setMode('sim',true);time=0;readout();speedUI();distanceUI();setNight(false);
- camera.position.copy(origin);cameraTo(.405,-.253,home,.86);canvas.focus({preventScroll:true})
+ camera.position.copy(origin);controls.target.copy(entryView.target);
+ const offset=origin.clone().sub(entryView.target);
+ const start=new T.Spherical().setFromVector3(offset);
+ const az=section===1?start.theta:.405,el=section===1?start.phi:PI/2+.253;
+ const radius=section===1?Math.min(home*1.03,start.radius*.943):home;
+ aimAt(new V().setFromSphericalCoords(radius,el,az),new V(),.86);
+ canvas.focus({preventScroll:true})
 }
 function leaveLab(history=true){
  if(!inLab)return;
- stemStop=0;resetCase();app.classList.remove('detail');
- if(history)historyRef(spec.ref);
+ dragPoints.clear();stemStop=0;openBack=false;viewMode='';toggleViews(false);app.classList.remove('detail');
+ cancelMomentum();if(history)historyRef(spec.ref);
  if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);
  if(app.classList.contains('immersive'))immersion();
- returnView={eye:camera.position.clone().sub(controls.target),x:-camera.view.offsetX/W,y:camera.view.offsetY/H,f:spread,level:xlevel,roll:watch.rotation.z};
+ returnView={target:controls.target.clone(),eye:camera.position.clone().sub(controls.target),x:-camera.view.offsetX/W,y:camera.view.offsetY/H,f:spread,level:xlevel,roll:watch.rotation.z};
  labBlend=1;
  initialPose=null;closePanel();setHover(null);adjustments(false);setNight(false);
  for(const k of ['auto','blue','labels','slow','explode','xray'])setMode(k,false);
@@ -3076,7 +3418,7 @@ function leaveLab(history=true){
  controls.target.set(0,0,0);controls.enabled=false;canvas.style.touchAction='pan-y';canvas.tabIndex=-1;
  canvas.style.cursor='';app.classList.remove('studio','zoomed');document.body.style.overflow='';
  lab.inert=true;$('#nav').inert=false;inLab=false;section=-1;screen=1;
- resetRotation();size();travel(1,true);dirty=true;
+ size();travel(1,true);dirty=true;
  collection.inert=false;collection.style.visibility='visible';
  $('#enter').focus({preventScroll:true})
 }
@@ -3166,13 +3508,14 @@ function frameOffset(x,y){
  viewX=x;viewY=y;
  camera.setViewOffset(W,H,-W*x,H*y,W,H)
 }
+const lookAtFrame=new V();
 function sequence(dt){
  const phone=widePhone.matches;
- const factor=reduced?1:1-Math.exp(-dt*9);
+ const factor=reduced?1:1-Math.exp(-dt*14);
  const target=clamp(scrollPosition/scrollUnit,0,8);
  screen=reduced?target:lerp(screen,target,factor);
  if(Math.abs(screen-target)<.002)screen=target;
- const intro=reduced||screen>.05?1:smooth(sceneAge/1.85);
+ const intro=reduced?1:Math.max(smooth(sceneAge/1.62),smooth(screen/.54));
  const toCollection=ease(screen,.025,.976),toStory=ease(screen,1.36,2);
  const heroFade=(1-ease(screen,.14,.63))*smooth((intro-.06)/.94);
  const catalogueFade=ease(screen,.38,.79)*(1-ease(screen,1.36,1.84));
@@ -3190,6 +3533,11 @@ function sequence(dt){
  layer(story,ease(screen,1.53,1.96),next===2);
  app.classList.toggle('storyDetail',screen>2.36&&screen<7.62);
  $('#headline').style.transform='translateY('+(-50-26*(1-heroFade))+'%)';
+ if(intro<1||studioIntro<1){
+  $('#headline p').style.opacity=ease(intro,.18,.87);
+  $('#explore').style.opacity=ease(intro,.38,.98);
+  $('#explore').style.translate='0 '+(1-ease(intro,.38,.98))*7+'px'
+ }
  $('#nav').style.opacity=clamp(intro*1.8);
  app.style.setProperty('--edge',String(1-.68*toCollection));
  if(inStory){
@@ -3223,22 +3571,22 @@ function sequence(dt){
  zoom=lerp(zoom,zoomTarget,factor);
  driftX=lerp(driftX,panX,factor*.55);driftY=lerp(driftY,panY,factor*.55);
  const drift=reduced?0:sin(sceneAge*.34)*.065+driftX*.088;
- const heroDiameter=phone?Math.min(.798*W,.371*H):Math.min(W*.448,H*.735);
+ const heroDiameter=phone?Math.min(.785*W,.36*H):Math.min(W*.428,H*.69);
  const collectionDiameter=phone?Math.min(W*.72,H*.332):Math.min(W*.384,H*.521);
  const distanceFor=diameter=>2.108*H/diameter/Math.tan(camera.fov*PI/360)+.37;
  const f=(ease(screen,1.35,2.13)-ease(screen,2.16,2.82))*.93+(ease(screen,2.16,2.82)-ease(screen,6.99,7.57))*.52+(ease(screen,6.99,7.57)-ease(screen,7.57,8))*.93;
  separate(f);xlevel=ease(screen,1.58,2.19)*(1-ease(screen,7.37,7.94));
  watch.position.set(0,0,1.65*f);
- const openPose=lerp(.92,.391,intro)+drift,midPose=.28+rotation;
- let a=lerp(openPose,midPose,toCollection)+change*1.21;
+ const openPose=lerp(1.04,.41,intro)+drift,midPose=.28+rotation;
+ let a=openPose+Math.atan2(sin(midPose-openPose),cos(midPose-openPose))*toCollection;
  let e=lerp(-.306-(reduced?0:driftY*.11),-.137+tilt,toCollection);
  let distance=lerp(distanceFor(heroDiameter)*(1.17-.17*intro),distanceFor(collectionDiameter)/zoom,toCollection);
- distance*=1-.08*sin(PI*toCollection)+amount*.425;
- const centered=phone?-.01:.058;
- let shiftX=lerp(phone?-.022:.16,centered,toCollection)+change*.113;
+ distance*=1-.04*sin(PI*toCollection)+amount*.16;
+ const centered=phone?-.01:.058-.044*amount;
+ let shiftX=lerp(phone?-.022:.16,centered,toCollection);
  let shiftY=lerp(phone?-.076:-.012,phone?.053:.003,toCollection);
- let roll=lerp(-.391,-.13,toCollection)-change*.22;
- const look=new V();
+ let roll=lerp(-.391,-.13,toCollection);
+ const look=lookAtFrame.set(0,0,0);
  if(toStory){
   const nodes=[null,'spring','third','escape','balance','rotor',null];
   const t=clamp(screen-2,0,6),i=Math.min(Math.floor(t),5),k=gsapEase(t-i);
@@ -3264,20 +3612,17 @@ function sequence(dt){
   const b=smooth(labBlend);
   const before=new T.Spherical().setFromVector3(returnView.eye);
   a+=Math.atan2(sin(before.theta-a),cos(before.theta-a))*b;
+  look.lerp(returnView.target,b);
   e=lerp(e,PI/2-before.phi,b);distance=lerp(distance,before.radius,b);
   shiftX=lerp(shiftX,returnView.x,b);shiftY=lerp(shiftY,returnView.y,b);
   separate(lerp(f,returnView.f,b));xlevel=lerp(xlevel,returnView.level,b);watch.position.z=1.65*spread;
   watch.rotation.z=lerp(roll,returnView.roll,b)
  }
  position(a,e,distance);camera.position.add(look);camera.lookAt(look);frameOffset(shiftX,shiftY);
- keyLight.position.set(-3+5.32*sin(intro*PI)+drift*4,4,7);
- keyLight.intensity=1.84+sin(intro*PI)*2;
- renderer.toneMappingExposure=(.08+.86*intro)*(1-.91*amount*amount);
- canvas.style.opacity=String((.25+.75*intro)*(1-.986*amount**5));
- if(!reduced&&amount>.05)canvas.style.filter='blur('+Math.pow(amount,4)*2.35+'px)';
- else if(canvas.style.filter)canvas.style.filter='';
- tick(dt);adjustWatch(dt)
+ studioIntro=intro;
+ tick(simulationDt);adjustWatch(dt)
 }
+const fromAngles=new T.Spherical(),toAngles=new T.Spherical(),pathVector=new V();
 let returnView=null,entryView=null;
 function studioFrame(dt){
  if(motion.auto){time=(time+dt)%duration;runShow(dt)}
@@ -3286,25 +3631,27 @@ function studioFrame(dt){
   const move=focusMove;move.t+=dt;
   const k=reduced?1:smooth(move.t/move.duration);
   // Interpolate orbit directions, never chord through the case on a 180 degree move.
-  const a=new T.Spherical().setFromVector3(move.from.clone().sub(move.origin));
-  const b=new T.Spherical().setFromVector3(move.destination.clone().sub(move.target));
+  const a=fromAngles.setFromVector3(pathVector.subVectors(move.from,move.origin));
+  const b=toAngles.setFromVector3(pathVector.subVectors(move.destination,move.target));
   const yaw=Math.atan2(sin(b.theta-a.theta),cos(b.theta-a.theta));
   controls.target.lerpVectors(move.origin,move.target,k);
   const arc=sin(PI*k)*Math.abs(yaw)*.52;
   camera.position.setFromSphericalCoords(lerp(a.radius,b.radius,k)+arc,lerp(a.phi,b.phi,k),a.theta+yaw*k).add(controls.target);
   if(k===1)focusMove=null
  }
- if(motion.sim)tick(dt*rate*(motion.slow?.1:1));
+ if(motion.sim)tick(simulationDt*rate*(motion.slow?.1:1));
  adjustWatch(dt);watch.position.z=1.65*spread;
  framing(spread);
  if(labBlend>0){
   labBlend=reduced?0:Math.max(0,labBlend-dt/.86);
-  const v=camera.view,k=smooth(labBlend);
-  frameOffset(lerp(-v.offsetX/W,entryView.x,k),lerp(v.offsetY/H,entryView.y,k));
+  const k=smooth(labBlend);
+  const endX=shift*(1-smooth((.93-camera.position.length()/home)/.13));
+  frameOffset(lerp(endX,entryView.x,k),lerp(up,entryView.y,k));
   watch.rotation.z=lerp(-.285,entryView.roll,k);
   separate(entryView.f*k);xlevel=entryView.level*k;
   watch.position.z=1.65*spread
  }
+ orbitFrame(dt);
  if(picked&&spread<.01&&!openBack&&picked.id!=='clasp'){
   const range=camera.position.distanceTo(controls.target);
   const radius=controls.target.distanceTo(watch.position);
@@ -3317,22 +3664,58 @@ function studioFrame(dt){
  app.classList.toggle('zoomed',spread>.08||camera.position.distanceTo(controls.target)<home*.925)
 }
 function studioAnnotations(now){
- if(queue){const {x,y}=queue;setHover(hit(x,y),x,y);queue=null}
- if(motion.labels&&now-tagTime>30){layoutTags();tagTime=now}
+ if(queue&&now-lastHit>30){lastHit=now;const {x,y}=queue;setHover(hit(x,y),x,y);queue=null}
+ if(motion.labels&&now-tagTime>15){layoutTags();tagTime=now}
  const spot=$('#spot');
  if(picked){
   projectAnchor(picked);spot.style.display=tmp.z<1&&tmp.z>-1?'block':'none';
   spot.style.transform='translate('+((tmp.x+1)*W/2-9)+'px,'+((1-tmp.y)*H/2-9)+'px)'
  }else spot.style.display='none'
 }
+// Key and rear light have separate depth maps. Animate only a map that can
+// contribute, and only when its casters move. A change of pose invalidates both.
+let frontDirty=true,rearDirty=true,prevSpread=-1,oldRoll=0,oldBeat=-1,oldNight=0;
+function updateShadows(){
+ const facing=sight.dot(axisZ);
+ const beat=Math.floor(elapsed*6);
+ const changed=shadowPoseChanged||dirty||swap?.incoming||animation||xmove||spread!==prevSpread||oldRoll!==watch.rotation.z||oldNight!==dimming;
+ if(changed)frontDirty=rearDirty=true;
+ if(beat!==oldBeat||!sameControls()||current===5&&motion.sim)frontDirty=true;
+ if(motion.sim||Math.abs(rotorVelocity)>.001)rearDirty=true;
+ prevSpread=spread;oldBeat=beat;oldRoll=watch.rotation.z;oldNight=dimming;shadowPoseChanged=false;
+ const front=frontDirty&&facing>-.46,back=useRearShadow&&rearDirty&&facing<.46;
+ if(renderWire||studioShadow.value<.001){
+  renderer.shadowMap.needsUpdate=false;frontDirty=rearDirty=true;return
+ }
+ // Initialize both samplers before the first draw.
+ keyLight.shadow.needsUpdate=front||!keyLight.shadow.map;
+ backLight.shadow.needsUpdate=useRearShadow&&(back||!backLight.shadow.map);
+ renderer.shadowMap.needsUpdate=keyLight.shadow.needsUpdate||backLight.shadow.needsUpdate;
+ if(front)frontDirty=false;
+ if(back)rearDirty=false
+}
 function draw(){
- if(!motion.blue){renderer.render(scene,camera);return}
- renderer.autoClear=false;renderer.clear();scene.overrideMaterial=depth;renderer.render(scene,camera);
- scene.overrideMaterial=null;renderer.render(scene,camera);renderer.autoClear=true
+ if(!renderWire)renderer.render(scene,camera);
+ if(blueMix<=0)return;
+ renderer.autoClear=false;
+ if(renderWire)renderer.clear();else renderer.clearDepth();
+ // Suppress transparent decal planes for the wire depth and edge passes.
+ if(!renderWire){
+  for(const p of components)for(const o of p.meshes){
+   o.userData.wasVisible=o.visible;
+   o.visible=o.userData.solid&&(!xlevel||p.fade>.35||spread>.4||p===picked)
+  }
+  for(const o of glowPatches)o.visible=false
+ }
+ scene.overrideMaterial=depth;renderer.render(scene,camera);
+ scene.overrideMaterial=renderWire?null:lineMat;renderer.render(scene,camera);
+ scene.overrideMaterial=null;renderer.autoClear=true;
+ if(!renderWire)for(const p of components)for(const o of p.meshes)o.visible=o.userData.wasVisible
 }
 
-let prevFrameSlow=false;
-let prev=0,tagTime=0,frames=0,sample=0,shadowStamp=-1,started=false;
+
+let resolutionPending=false,prevFrameSlow=false,simulationDt=0;
+let prev=0,tagTime=0,frames=0,sample=0,started=false;
 const lastEye=new V();
 let settled=false;
 function sameControls(){
@@ -3343,27 +3726,33 @@ function sameControls(){
 let requestedFrame=0;
 function frame(now){
  if(document.hidden)return;
- const delta=prev?Math.min(.7,Math.max(0,(now-prev)/1000)):0;
- const dt=delta;prevFrameSlow=dt>.083;
+ const delta=prev?Math.min(.12,Math.max(0,(now-prev)/1000)):0;
+ const dt=frameDt=Math.min(.05,delta);simulationDt=delta;prevFrameSlow=delta>.038;
  prev=now;sceneAge+=dt;
- if(started&&sceneAge>.12)previews();
+ if(started&&sceneAge>.12&&!document.hidden)previews();
  if(inLab)studioFrame(dt);else{
   sequence(dt);
-  if(!inLab&&section===1)casePose(dt);
+  if(!inLab&&(section===1||liftBack||openBack))casePose(dt);
   else if(!inLab&&openBand)resetCase()
  }
- if(inLab&&liftBack===+openBack&&!motion.sim&&!motion.auto&&!animation&&!xmove&&!cameraMove&&!focusMove&&!dirty&&!queue&&!labBlend&&settled&&
-    lastEye.equals(camera.position)&&sameControls()){
+ if(swap?.incoming&&!inLab)choreograph(watch.rotation.z);
+ if(inLab&&!resolutionPending&&dimming===+motion.night&&blueMix===+motion.blue&&liftBack===+openBack&&!motion.sim&&!motion.auto&&!animation&&!xmove&&!cameraMove&&!focusMove&&!dirty&&!queue&&!labBlend&&settled&&
+    !framingActive&&lastEye.equals(camera.position)&&sameControls()&&!zoomLog&&!dragDX&&!dragDY){
   requestedFrame=requestAnimationFrame(frame);return
  }
  settled=sameControls()&&!animation&&!xmove&&!cameraMove&&!focusMove;
  lastEye.copy(camera.position);
  updateVisibility();
+ lightBlend(dt);
+ studioShadow.value=(1-smooth(spread*3.3))*(1-xlevel)*(1-dimming*.8);
+ updateShadows();
  finishes();
  tickSound();
- studioShadow.value=(1-smooth(spread*4))*(1-xlevel);
- if(!motion.blue&&studioShadow.value>.01&&now-shadowStamp>(software?1800:inLab?150:sceneAge<2?320:1400)){
-  renderer.shadowMap.needsUpdate=true;shadowStamp=now
+ // Keep depth precision as the camera moves from a macro view to the complete stack.
+ const clip=clamp(camera.position.distanceTo(controls.target)*.026,.045,.52);
+ if(Math.abs(camera.near-clip)>.012){camera.near=clip;camera.far=Math.max(80,controls.maxDistance+27);camera.updateProjectionMatrix()}
+ if(resolutionPending){
+  dpr=quality*maxDpr;renderer.setPixelRatio(dpr);resolutionPending=false
  }
  draw();
  if(inLab)studioAnnotations(now);
@@ -3371,16 +3760,24 @@ function frame(now){
   started=true;canvas.classList.add('on');$('#loading').hidden=true;app.classList.add('ready');
   sceneAge=0
  }
- frames++;sample+=dt;
+ frames++;sample+=delta;
  if(sample>2.4){
-  if(frames/sample<30&&dpr>1){dpr=Math.max(1,dpr*.82);renderer.setPixelRatio(dpr)}
+  const hz=frames/sample;
+  badSamples=hz<45?badSamples+1:0;goodSamples=hz>57?goodSamples+1:0;
+  let next=quality;
+  if(badSamples>=2)next=Math.max(.72,quality-.065);
+  else if(goodSamples>=3)next=Math.min(1,quality+.04);
+  if(next!==quality&&!swap&&!focusMove){
+   quality=next;resolutionPending=true;
+   dirty=true;goodSamples=badSamples=0
+  }
   sample=0;frames=0
  }
  requestedFrame=requestAnimationFrame(frame)
 }
 document.addEventListener('visibilitychange',()=>{
- cancelAnimationFrame(requestedFrame);prev=0;
- if(!document.hidden)requestedFrame=requestAnimationFrame(frame)
+ cancelAnimationFrame(requestedFrame);prev=sample=frames=0;dragPoints.clear();pointers.clear();down=queue=null;
+ if(!document.hidden){dirty=true;requestedFrame=requestAnimationFrame(frame)}
 });
 canvas.addEventListener('webglcontextlost',e=>{
  e.preventDefault();cancelAnimationFrame(requestedFrame);$('#loading').hidden=false;
@@ -3389,7 +3786,8 @@ canvas.addEventListener('webglcontextlost',e=>{
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
 for(const key of ['xray','explode','slow','blue','labels','auto'])setMode(key,false);
 controls.enabled=false;canvas.style.touchAction='pan-y';canvas.tabIndex=-1;
-size();window.addEventListener('resize',size);fullscreenIcon();present();speedUI();distanceUI();
+size();let resizeId=0;
+window.addEventListener('resize',()=>{if(!resizeId)resizeId=requestAnimationFrame(()=>{resizeId=0;size()})});fullscreenIcon();present();speedUI();distanceUI();
 position(.405,-.253,home);controls.update();finishes();route();
 requestedFrame=requestAnimationFrame(frame);
 }
