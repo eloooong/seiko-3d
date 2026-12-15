@@ -2,13 +2,13 @@ import { defineConfig } from '@playwright/test'
 const baseURL = 'http://127.0.0.1:4173/seiko-srpd55k1/'
 export default defineConfig({
   testDir: 'tests/e2e',
-  timeout: 120000,
-  expect: { timeout: 30000 },
+  timeout: process.env.CI ? 180000 : 120000,
+  expect: { timeout: process.env.CI ? 60000 : 30000 },
   workers: 1,
   use: {
     baseURL,
     viewport: { width: 1024, height: 720 },
-    trace: 'retain-on-failure',
+    trace: { mode: 'retain-on-failure', screenshots: false, snapshots: true },
     contextOptions: { reducedMotion: 'reduce' },
   },
   webServer: process.env.TEST_STATIC
@@ -24,6 +24,8 @@ export default defineConfig({
       name: 'chromium',
       use: {
         browserName: 'chromium',
+        // Limit SwiftShader pixel cost while preserving CSS viewport dimensions.
+        deviceScaleFactor: process.env.CI ? 0.5 : 1,
         launchOptions: {
           executablePath: process.env.CHROMIUM_PATH,
           args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],

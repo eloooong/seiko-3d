@@ -57,7 +57,8 @@ function prepareSwitch(job) {
   if (job.prepared) return
   const build = pending.get(job.index)
   if (build) {
-    const end = performance.now() + (clock.prevFrameSlow ? 2.4 : 4.2)
+    // A reduced-motion swap has no glide to hide preparation behind.
+    const end = performance.now() + (reduced ? 32 : clock.prevFrameSlow ? 8 : 4.2)
     do {
       const step = build.next()
       if (step.done) {
@@ -69,7 +70,7 @@ function prepareSwitch(job) {
   } else job.prepared = cache.get(job.index)
   if (!job.prepared) return
   const m = job.prepared
-  if (!cache.has(job.index)) {
+  if (!reduced && !cache.has(job.index)) {
     // The catalogue reuses the current shader programs. Avoid blocking the render
     // thread on WebGL program-status polling when a model is selected.
     job.upload = []
