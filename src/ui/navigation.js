@@ -15,7 +15,7 @@ import { clamp, PI } from '../core/math'
 import { inspect, closePanel, toggleViews } from '../interaction/inspect'
 import { lookup, catalogue } from '../watches/catalogue'
 import { size } from '../core/viewport'
-import { controls, camera, reduced } from '../core/renderer'
+import { controls, camera, reduced, mobile } from '../core/renderer'
 import { setMode, readout } from '../animation/tour'
 import { setNight } from '../materials/finishes'
 import { adjustments, immersion, distanceUI, speedUI } from './toolbar'
@@ -33,7 +33,11 @@ function updateLength() {
       ? navigation.scrollPosition / navigation.scrollUnit
       : navigation.screen
   navigation.scrollUnit = Math.max(1, layout.H)
-  document.body.style.height = 9 * navigation.scrollUnit + 'px'
+  const storyHeight = 8 * navigation.scrollUnit
+  document.body.style.height =
+    mobile && CSS.supports('height', '100lvh')
+      ? 'calc(' + storyHeight + 'px + 100lvh)'
+      : storyHeight + layout.H + 'px'
   navigation.scrollPosition = progress * navigation.scrollUnit
   if (!selection.inLab && Math.abs(scrollY - navigation.scrollPosition) > 1)
     window.scrollTo(0, navigation.scrollPosition)

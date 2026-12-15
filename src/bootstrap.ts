@@ -14,7 +14,8 @@ import { initAnimationTour } from './animation/tour'
 import { initUiLabels } from './ui/labels'
 import { initInteractionInspect } from './interaction/inspect'
 import { initInteractionPicking } from './interaction/picking'
-import { initUiCollection } from './ui/collection'
+import { disposePreviews, initUiCollection } from './ui/collection'
+import { disposeSwitch } from './animation/watchSwitch'
 import { initInteractionCollection } from './interaction/collection'
 import { initUiSound } from './ui/sound'
 import { initUiNavigation } from './ui/navigation'
@@ -46,6 +47,8 @@ window.addEventListener('pagehide', (event) => {
   for (const task of pending.values()) task.return()
   const next = selection.swap?.prepared
   if (next && !cache.has(next.index)) next.dispose()
+  disposePreviews()
+  disposeSwitch()
   cache.dispose()
   for (const item of [lineMat, lineHot, depth, keyLight.shadow, backLight.shadow]) item.dispose()
   scene.environment?.dispose()

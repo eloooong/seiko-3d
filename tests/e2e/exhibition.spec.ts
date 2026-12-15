@@ -100,10 +100,41 @@ test('touch layout, responsive controls and tour interruption', async ({ browser
   page.on('pageerror', (e) => issues.push(e.message))
   try {
     await open(page, '#SPB121J1')
+    const stage = page.locator('#stage')
+    const viewportState = () =>
+      stage.evaluate((canvas: HTMLCanvasElement) => ({
+        scroll: window.scrollY,
+        buffer: [canvas.width, canvas.height],
+      }))
+    // Browser chrome changes the height without rotating the screen. The collection
+    // must stay on the same chapter, and the new drawing buffer must settle.
+    const initial = await viewportState()
+    await page.setViewportSize({ width: 390, height: 756 })
+    await expect.poll(async () => (await viewportState()).buffer).not.toEqual(initial.buffer)
+    expect((await viewportState()).scroll).toBe(initial.scroll)
+    const thumb = page.locator('#rail button[aria-pressed="true"] canvas')
+    await expect(thumb).toHaveAttribute('data-ready', 'true')
+    expect(
+      await thumb.evaluate((canvas: HTMLCanvasElement) =>
+        canvas
+          .getContext('2d')!
+          .getImageData(0, 0, canvas.width, canvas.height)
+          .data.some((channel, index) => index % 4 === 3 && channel > 0),
+      ),
+    ).toBe(true)
+    // Entering the lab changes the camera framing, so watch for accidental
+    // reallocation even if the canvas's width and height values stay equal.
+    await stage.evaluate((canvas) => {
+      new MutationObserver(() => (canvas.dataset.bufferResized = 'true')).observe(canvas, {
+        attributes: true,
+        attributeFilter: ['width', 'height'],
+      })
+    })
     await page.locator('#enter').tap()
     await press(page, 'auto')
-    await page.locator('#stage').tap({ position: { x: 30, y: 332 } })
+    await stage.tap({ position: { x: 30, y: 332 } })
     await expect(page.locator('#auto')).toHaveAttribute('aria-pressed', 'false')
+    expect(await stage.getAttribute('data-buffer-resized')).toBeNull()
     for (const [width, height] of [
       [390, 844],
       [844, 390],

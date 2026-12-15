@@ -1,7 +1,7 @@
 import { ResolutionController } from './quality'
 import { route } from '../ui/navigation'
 import { finishes, lightBlend } from '../materials/finishes'
-import { controls, renderer, camera } from './renderer'
+import { controls, camera, mobile } from './renderer'
 import {
   layout,
   display,
@@ -12,7 +12,7 @@ import {
   motion,
   clock,
 } from './state'
-import { position, size } from './viewport'
+import { position, size, syncDrawingBuffer } from './viewport'
 import { distanceUI, speedUI, fullscreenIcon } from '../ui/toolbar'
 import { present, pointers, previews } from '../ui/collection'
 import { canvas, $, app } from '../ui/dom'
@@ -30,7 +30,8 @@ import { sequence } from '../ui/story'
 import { studioFrame } from '../animation/inspection'
 import { Vector3 as V } from 'three'
 const quality = new ResolutionController()
-let resolutionPending = false
+let graphicsLost = false
+let viewportDirty = false
 let prev = 0,
   frames = 0,
   sample = 0,
@@ -39,12 +40,16 @@ const lastEye = new V()
 let settled = false
 let requestedFrame = 0
 function frame(now: number) {
-  if (document.hidden) return
+  if (document.hidden || graphicsLost) return
   const delta = prev ? Math.min(0.12, Math.max(0, (now - prev) / 1000)) : 0
   const dt = (layout.frameDt = Math.min(0.05, delta))
   clock.simulationDt = delta
   clock.prevFrameSlow = delta > 0.038
   prev = now
+  if (viewportDirty) {
+    viewportDirty = false
+    size()
+  }
   navigation.sceneAge += dt
   if (started && navigation.sceneAge > 0.12 && !document.hidden) previews()
   if (selection.inLab) studioFrame(dt)
@@ -56,9 +61,10 @@ function frame(now: number) {
   }
   if (selection.swap?.incoming && !selection.inLab && selection.active)
     choreograph(selection.active.watch.rotation.z)
+  const bufferChanged = syncDrawingBuffer(now)
   if (
     selection.inLab &&
-    !resolutionPending &&
+    !bufferChanged &&
     display.dimming === +motion.night &&
     display.blueMix === +motion.blue &&
     display.liftBack === +display.openBack &&
@@ -101,11 +107,6 @@ function frame(now: number) {
     camera.far = Math.max(80, controls.maxDistance + 27)
     camera.updateProjectionMatrix()
   }
-  if (resolutionPending) {
-    layout.dpr = layout.quality * layout.maxDpr
-    renderer.setPixelRatio(layout.dpr)
-    resolutionPending = false
-  }
   draw()
   if (selection.inLab) studioAnnotations(now)
   if (!started) {
@@ -117,12 +118,11 @@ function frame(now: number) {
   }
   frames++
   sample += delta
-  if (sample > 2.4) {
+  if (!mobile && sample > 2.4) {
     const hz = frames / sample
     const next = quality.sample(hz, layout.quality)
     if (next !== layout.quality && !selection.swap && !navigation.focusMove) {
       layout.quality = next
-      resolutionPending = true
       display.dirty = true
     }
     sample = 0
@@ -138,16 +138,17 @@ export function initCoreEngine() {
     dragPoints.clear()
     pointers.clear()
     interaction.down = interaction.queue = null
-    if (!document.hidden) {
+    if (!document.hidden && !graphicsLost) {
       display.dirty = true
       requestedFrame = requestAnimationFrame(frame)
     }
   })
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault()
+    graphicsLost = true
     cancelAnimationFrame(requestedFrame)
     $('#loading').hidden = false
-    $('#loading').textContent = 'Restoring 3D graphics…'
+    $('#loading').textContent = 'Restoring 3D graphics.'
   })
   canvas.addEventListener('webglcontextrestored', () => location.reload())
   for (const key of ['xray', 'explode', 'slow', 'blue', 'labels', 'auto']) setMode(key, false)
@@ -155,13 +156,8 @@ export function initCoreEngine() {
   canvas.style.touchAction = 'pan-y'
   canvas.tabIndex = -1
   size()
-  let resizeId = 0
   window.addEventListener('resize', () => {
-    if (!resizeId)
-      resizeId = requestAnimationFrame(() => {
-        resizeId = 0
-        size()
-      })
+    viewportDirty = true
   })
   fullscreenIcon()
   present()

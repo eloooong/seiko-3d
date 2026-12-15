@@ -30,4 +30,17 @@ controls.rotateSpeed = 0.63
 controls.zoomSpeed = 0.92
 controls.minDistance = 2.75
 controls.maxDistance = Math.max(76, (innerHeight / innerWidth) * 33)
-export { software, mobile, controls, camera, renderer, scene, reduced }
+function offscreen(target: T.WebGLRenderTarget, eye: T.Camera, read?: () => void) {
+  const previous = renderer.getRenderTarget()
+  const updateShadow = renderer.shadowMap.needsUpdate
+  renderer.setRenderTarget(target)
+  renderer.shadowMap.needsUpdate = false
+  try {
+    renderer.render(scene, eye)
+    read?.()
+  } finally {
+    renderer.shadowMap.needsUpdate = updateShadow
+    renderer.setRenderTarget(previous)
+  }
+}
+export { software, mobile, controls, camera, renderer, scene, reduced, offscreen }

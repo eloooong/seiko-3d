@@ -147,15 +147,6 @@ nav button,
   }
 }
 @media (max-width: 800px), (max-aspect-ratio: 1/1) {
-  #app.changing #stage {
-    mask-image: linear-gradient(
-      90deg,
-      rgba(0, 0, 0, var(--end-alpha)),
-      black 11%,
-      black 89%,
-      rgba(0, 0, 0, var(--end-alpha))
-    );
-  }
   #app #info {
     translate: 0 8px;
   }
@@ -166,6 +157,21 @@ nav button,
   #nav button,
   .actions button {
     touch-action: manipulation;
+  }
+}
+@media (pointer: coarse), (max-width: 719px) {
+  /* Avoid recompositing the moving GL surface through animated masks and blur. */
+  #app.changing #stage {
+    mask-image: none;
+  }
+  #app .glass,
+  #app #info {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: #101316f5;
+  }
+  #rail button {
+    will-change: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {

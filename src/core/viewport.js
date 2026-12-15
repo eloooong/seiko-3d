@@ -6,12 +6,21 @@ import { updateLength } from '../ui/navigation'
 import { makeTags } from '../ui/labels'
 import { wideDistance } from '../animation/tour'
 
-let diam
+let bufferWidth = 0,
+  bufferHeight = 0,
+  bufferRatio = 0,
+  resizedAt = 0
+
 function size() {
+  const width = app.clientWidth,
+    height = app.clientHeight
+  if (!width || !height) return
+  const widthChanged = width !== layout.W
+  const resized = widthChanged || height !== layout.H
   display.dirty = true
   const old = layout.home ? wideDistance(display.spread) : 0
-  layout.W = app.clientWidth
-  layout.H = app.clientHeight
+  layout.W = width
+  layout.H = height
   layout.short = layout.H <= 650 && layout.W > layout.H
   layout.narrow = !layout.short && (layout.W <= 800 || layout.W <= layout.H)
   layout.floor = selection.inLab ? $('#foot').getBoundingClientRect().top : layout.H - 70
@@ -19,14 +28,15 @@ function size() {
   layout.maxDpr = Math.min(
     devicePixelRatio,
     mobile ? 1.65 : 2,
-    Math.sqrt((software ? 580000 : 2750000) / (layout.W * layout.H)),
+    Math.sqrt((software ? 580000 : mobile ? 1100000 : 2750000) / (layout.W * layout.H)),
   )
-  layout.dpr = layout.maxDpr * layout.quality
-  renderer.setPixelRatio(layout.dpr)
-  renderer.setSize(layout.W, layout.H, false)
-  diam = layout.narrow
-    ? Math.min(layout.W * 0.782, (layout.floor - 96) * 0.71)
-    : Math.min(layout.W * 0.443, layout.H * (layout.short ? 0.64 : 0.672))
+  if (resized) resizedAt = performance.now()
+  const diam = Math.max(
+    1,
+    layout.narrow
+      ? Math.min(layout.W * 0.782, (layout.floor - 96) * 0.71)
+      : Math.min(layout.W * 0.443, layout.H * (layout.short ? 0.64 : 0.672)),
+  )
   layout.home = (2.108 * layout.H) / diam / Math.tan((camera.fov * PI) / 360) + 0.35
   layout.shift = layout.narrow ? -0.014 : 0.082
   layout.up = layout.narrow
@@ -44,7 +54,24 @@ function size() {
         .add(navigation.initialPose.target)
   }
   if (display.tagSlots.length) makeTags()
-  updateLength()
+  // URL-bar movement changes the visible height during a scroll. Keep the story's
+  // scroll coordinates fixed until a width change or an orientation change.
+  if (navigation.scrollUnit <= 1 || widthChanged || (!mobile && resized)) updateLength()
+}
+
+function syncDrawingBuffer(now) {
+  const { W, H, quality, maxDpr } = layout
+  if (!W || !H) return false
+  const ratio = maxDpr * quality
+  if (W === bufferWidth && H === bufferHeight && ratio === bufferRatio) return false
+  // Keep presenting into the existing buffer while the mobile browser chrome moves.
+  // CSS scales that buffer while the projection follows the current viewport.
+  if (mobile && W === bufferWidth && H !== bufferHeight && now - resizedAt < 180) return false
+  renderer.setDrawingBufferSize(W, H, ratio)
+  bufferWidth = W
+  bufferHeight = H
+  bufferRatio = layout.dpr = ratio
+  return true
 }
 
 function framing(f) {
@@ -76,4 +103,4 @@ function frameOffset(x, y) {
   layout.viewY = y
   camera.setViewOffset(layout.W, layout.H, -layout.W * x, layout.H * y, layout.W, layout.H)
 }
-export { size, position, frameOffset, framing }
+export { size, position, frameOffset, framing, syncDrawingBuffer }

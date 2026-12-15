@@ -1,6 +1,6 @@
 import { selection, display, layout, navigation, clock } from '../core/state'
 import { smooth, PI, sin, ease, clamp } from '../core/math'
-import { camera, reduced, scene, renderer } from '../core/renderer'
+import { camera, reduced, scene, mobile, offscreen } from '../core/renderer'
 import { rail, app, $, canvas } from '../ui/dom'
 import { tick } from '../movement/simulation'
 import { clearSettings, activate, cache, pending } from '../watches/collection'
@@ -85,18 +85,17 @@ function prepareSwitch(job) {
 }
 const travelAxis = new V(),
   tiltAxis = new V(0, 1, 0),
-  travelTurn = new T.Quaternion()
+  travelTurn = new T.Quaternion(),
+  uploadTarget = new T.WebGLRenderTarget(4, 4)
 function switchFrame(dt) {
   if (!selection.swap) return 0
   const job = selection.swap
   if (!job.incoming) {
     prepareSwitch(job)
     if (job.upload?.length) {
-      // Upload a handful of meshes into a tiny scissored area before the full
-      // scene clears it. This exercises the same lights, shader keys and output.
+      // Upload a handful of meshes offscreen without touching the live canvas.
       const source = job.prepared.watch
-      const ready = [],
-        shadow = renderer.shadowMap.needsUpdate
+      const ready = []
       let vertices = 0
       do {
         const o = job.upload.pop()
@@ -108,12 +107,7 @@ function switchFrame(dt) {
       } while (job.upload.length && vertices < 37000 && ready.length < 15)
       selection.active.watch.visible = false
       scene.add(source)
-      renderer.shadowMap.needsUpdate = false
-      renderer.setScissor(0, 0, 1, 1)
-      renderer.setScissorTest(true)
-      renderer.render(scene, thumbCamera)
-      renderer.setScissorTest(false)
-      renderer.shadowMap.needsUpdate = shadow
+      offscreen(uploadTarget, thumbCamera)
       source.removeFromParent()
       selection.active.watch.visible = true
       for (const o of ready) o.visible = false
@@ -156,12 +150,14 @@ function switchFrame(dt) {
     job.changed = true
     const next = job.incoming.spec
     present(next, job.index)
+    if (mobile) app.style.setProperty('--haze', next.color)
   }
-  canvas.style.setProperty('--end-alpha', String(1 - ease(t, 0, 0.27) + ease(t, 0.73, 1)))
+  if (!mobile)
+    canvas.style.setProperty('--end-alpha', String(1 - ease(t, 0, 0.27) + ease(t, 0.73, 1)))
   const dim = 1 - ease(t, 0.09, 0.47) + ease(t, 0.52, 0.91)
   $('#titleBlock').style.opacity = $('#details').style.opacity = String(dim)
   $('#titleBlock').style.translate = '0 ' + job.sign * (t < 0.5 ? -1 : 1) * (1 - dim) * 9 + 'px'
-  app.style.setProperty('--haze', job.tint.lerpColors(job.from, job.to, k).getStyle())
+  if (!mobile) app.style.setProperty('--haze', job.tint.lerpColors(job.from, job.to, k).getStyle())
   if (t === 1) {
     const destination = selection.selected,
       from = selection.active.watch
@@ -210,4 +206,7 @@ function choreograph(roll) {
   m.byId.clasp.g.rotation.x = model.byId.clasp.g.rotation.x
 }
 
-export { switchFrame, requestWatch, nextWatch, choreograph }
+function disposeSwitch() {
+  uploadTarget.dispose()
+}
+export { switchFrame, requestWatch, nextWatch, choreograph, disposeSwitch }

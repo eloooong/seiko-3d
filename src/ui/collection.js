@@ -1,7 +1,7 @@
-import { clock, selection, navigation, layout } from '../core/state'
+import { clock, selection, navigation } from '../core/state'
 import { construct } from '../watches/factory'
-import { renderer, scene } from '../core/renderer'
-import { canvas, rail, $ } from './dom'
+import { mobile, renderer, scene, offscreen } from '../core/renderer'
+import { rail, $ } from './dom'
 import * as T from 'three'
 import { requestWatch } from '../animation/watchSwitch'
 import { catalogue } from '../watches/catalogue'
@@ -21,29 +21,29 @@ function present(spec = selection.active.spec, current = selection.active.index)
   $('#signatureText small').textContent = spec.ref
   $('#labName').textContent = spec.name
   $('#labRef').textContent = spec.ref
-  $('#labCal').textContent = spec.cal + ' automatic · ' + spec.reserve + ' hours\n'
-  $('#special').textContent = spec.feature + '  ↗'
+  $('#labCal').textContent = spec.cal + ' automatic � ' + spec.reserve + ' hours\n'
+  $('#special').textContent = spec.feature + '  ?'
   $('#lume').hidden = spec.openHeart
   const specs = [
-    ['Caliber', spec.cal + ' · 24 jewels'],
-    ['Case', spec.diameter + ' × ' + spec.thickness + ' mm'],
-    ['Lugs', spec.lugs + ' mm' + (spec.length ? ' · ' + spec.length + ' mm long' : '')],
+    ['Caliber', spec.cal + ' � 24 jewels'],
+    ['Case', spec.diameter + ' x ' + spec.thickness + ' mm'],
+    ['Lugs', spec.lugs + ' mm' + (spec.length ? ' � ' + spec.length + ' mm long' : '')],
     ['Caseback', spec.back],
-    ['Power reserve', '≈ ' + spec.reserve + ' h'],
+    ['Power reserve', '� ' + spec.reserve + ' h'],
     ['Water resistance', spec.water],
     ['Crystal', spec.glass],
   ]
   $('#data').innerHTML = specs
     .map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>')
     .join('')
-  document.title = 'Seiko ' + spec.name + ' · ' + spec.ref + ' — The Art of Time'
+  document.title = 'Seiko ' + spec.name + ' � ' + spec.ref + ' - The Art of Time'
   for (const [i, button] of [...rail.children].entries())
     button.setAttribute('aria-pressed', String(i === current))
 }
 function showSpecs(value) {
   $('#product').classList.toggle('expanded', value)
   $('#specs').setAttribute('aria-expanded', String(value))
-  $('#specs span').textContent = value ? '−' : '+'
+  $('#specs span').textContent = value ? '-' : '+'
 }
 
 function resetRotation() {
@@ -52,6 +52,11 @@ function resetRotation() {
 }
 
 const thumbCamera = new T.PerspectiveCamera(31, 0.75, 0.1, 50)
+const thumbWidth = mobile ? 96 : 138,
+  thumbHeight = mobile ? 128 : 184
+const thumbTarget = new T.WebGLRenderTarget(thumbWidth, thumbHeight)
+thumbTarget.texture.colorSpace = T.SRGBColorSpace
+const thumbPixels = new Uint8Array(thumbWidth * thumbHeight * 4)
 
 function thumbnailFor(model) {
   const node = thumbs[model.index],
@@ -61,7 +66,8 @@ function thumbnailFor(model) {
     oldPos = source.position.clone()
   const oldGMT = model.byId.gmt?.g.rotation.z
   const oldAngles = [model.hours, model.minutes, model.seconds].map((g) => g.rotation.z)
-  const side = renderer.getPixelRatio()
+  const oldMount = model.movementMount?.visible,
+    oldRotor = model.rotor?.visible
   selection.active.watch.visible = false
   source.visible = true
   source.position.set(0, 0, 0)
@@ -71,18 +77,20 @@ function thumbnailFor(model) {
   model.seconds.rotation.z = 1.99
   if (model.byId.gmt) model.byId.gmt.g.rotation.z = -2.1
   if (model !== selection.active) scene.add(source)
-  const oldShadow = renderer.shadowMap.needsUpdate
-  const originalExposure = renderer.toneMappingExposure
-  renderer.toneMappingExposure = 0.97
-  renderer.shadowMap.needsUpdate = false
-  const w = node.width,
-    h = node.height
-  renderer.setViewport(0, 0, w / side, h / side)
-  renderer.render(scene, thumbCamera)
-  ctx.drawImage(canvas, 0, canvas.height - h, w, h, 0, 0, w, h)
-  renderer.setViewport(0, 0, layout.W, layout.H)
-  renderer.shadowMap.needsUpdate = oldShadow
-  renderer.toneMappingExposure = originalExposure
+  if (!model.spec.openHeart && model.movementMount && model.rotor)
+    model.movementMount.visible = model.rotor.visible = false
+  offscreen(thumbTarget, thumbCamera, () => {
+    renderer.readRenderTargetPixels(thumbTarget, 0, 0, thumbWidth, thumbHeight, thumbPixels)
+  })
+  const image = ctx.createImageData(thumbWidth, thumbHeight)
+  const stride = thumbWidth * 4
+  for (let row = 0; row < thumbHeight; row++) {
+    const start = (thumbHeight - 1 - row) * stride
+    image.data.set(thumbPixels.subarray(start, start + stride), row * stride)
+  }
+  ctx.putImageData(image, 0, 0)
+  if (model.movementMount) model.movementMount.visible = oldMount
+  if (model.rotor) model.rotor.visible = oldRotor
   source.rotation.z = angle
   source.position.copy(oldPos)
   ;[model.hours, model.minutes, model.seconds].forEach((g, i) => (g.rotation.z = oldAngles[i]))
@@ -93,6 +101,7 @@ function thumbnailFor(model) {
 }
 function previews() {
   if (selection.inLab || selection.swap || navigation.screen > 1.7) return
+  if (mobile && Math.abs(navigation.screen - 1) > 0.28) return
   if (!previewTask) {
     const i = thumbs.findIndex((t) => !t.dataset.ready)
     if (i < 0) return
@@ -119,8 +128,8 @@ export function initUiCollection() {
     const button = document.createElement('button')
     button.setAttribute('aria-label', item.name + ' ' + item.ref)
     const thumbnail = document.createElement('canvas')
-    thumbnail.width = 138
-    thumbnail.height = 184
+    thumbnail.width = thumbWidth
+    thumbnail.height = thumbHeight
     const ref = document.createElement('em')
     ref.textContent = item.ref
     button.append(thumbnail, ref)
@@ -131,4 +140,8 @@ export function initUiCollection() {
   thumbCamera.position.set(0.01, 0, 11.77)
   thumbCamera.lookAt(0, 0, 0)
 }
-export { showSpecs, resetRotation, pointers, present, thumbCamera, previews }
+function disposePreviews() {
+  previewTask?.return()
+  thumbTarget.dispose()
+}
+export { showSpecs, resetRotation, pointers, present, thumbCamera, previews, disposePreviews }
