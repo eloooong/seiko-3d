@@ -2,13 +2,13 @@ name: Exhibition checks
 on:
   push:
     branches: [refactor/modular-exhibition, main]
-    paths-ignore: ['.github/workflows/checks.yml']
   pull_request:
     branches: [main]
 permissions:
   contents: read
 jobs:
   verify:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
