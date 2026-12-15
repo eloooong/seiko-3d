@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test'
-const baseURL = 'http://127.0.0.1:4173/seiko-srpd55k1/'
+const baseURL = 'http://127.0.0.1:4173/exhibition/'
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: process.env.CI ? 180000 : 120000,
@@ -14,7 +14,7 @@ export default defineConfig({
   webServer: process.env.TEST_STATIC
     ? undefined
     : {
-        command: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
+        command: 'npm run preview -- --base /exhibition/ --host 127.0.0.1 --port 4173 --strictPort',
         url: baseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 60000,

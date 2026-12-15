@@ -2,7 +2,8 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   root: 'src',
-  base: '/seiko-srpd55k1/',
+  // GitHub Pages can serve this build under any repository path.
+  base: './',
   build: {
     outDir: '../dist',
     emptyOutDir: true,

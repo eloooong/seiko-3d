@@ -19,9 +19,9 @@ test.afterEach(async ({ page }) => {
 })
 async function open(page: Page, hash = '') {
   if (process.env.TEST_STATIC) {
-    await page.route('**/seiko-srpd55k1/**', (route) => {
+    await page.route('**/exhibition/**', (route) => {
       const url = new URL(route.request().url())
-      const path = url.pathname.slice('/seiko-srpd55k1/'.length) || 'index.html'
+      const path = url.pathname.slice('/exhibition/'.length) || 'index.html'
       return route.fulfill({ path: 'dist/' + path })
     })
   }

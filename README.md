@@ -1,100 +1,93 @@
-# The Art of Time
+<div align="center">
+  <h1>Seiko 3D</h1>
+  <p>Explore six Seiko mechanical watches in an interactive 3D exhibition. Open the caseback, follow the gear train, and see how each movement keeps time.</p>
 
-[Explore the collection](https://eloooong.github.io/seiko-srpd55k1/) · [Inspect the GMT movement](https://eloooong.github.io/seiko-srpd55k1/#mechanism-SSK003K1) · [Performance notes](docs/performance.md)
+  <p>
+    <img src="https://img.shields.io/badge/Three.js-r160-111111?logo=threedotjs&amp;logoColor=white" alt="Three.js r160" />
+    <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&amp;logoColor=white" alt="Vite" />
+    <a href="https://github.com/eloooong/seiko-srpd55k1/actions/workflows/checks.yml"><img src="https://github.com/eloooong/seiko-srpd55k1/actions/workflows/checks.yml/badge.svg" alt="Exhibition checks" /></a>
+  </p>
 
-An independent interactive study of six Seiko mechanical watches. The browser builds the case, dial, bracelet, winding train and escapement from dimensions, profiles and procedural textures. All six watches share a renderer, a simulation clock and a single WebGL canvas.
+  <p>
+    <a href="https://seiko-3d.vercel.app/"><strong>Open Seiko 3D ↗</strong></a> ·
+    <a href="#collection">Collection</a> ·
+    <a href="#features">Features</a> ·
+    <a href="#getting-started">Getting started</a> ·
+    <a href="#deployment">Deployment</a>
+  </p>
+</div>
 
-| Reference | Watch     | Movement | Details to explore                |
-| --------- | --------- | -------- | --------------------------------- |
-| SRPD55K1  | 5 Sports  | 4R36     | Black dial, rotating timing bezel |
-| SRPD53K1  | Pepsi     | 4R36     | Two-tone bezel, day and date      |
-| SSK003K1  | Blueberry | 4R34     | GMT hand, 24-hour bezel           |
-| SRPE93K1  | Turtle    | 4R36     | Cushion case, solid steel back    |
-| SPB121J1  | Alpinist  | 6R35     | Compass ring, second crown        |
-| SSA405J1  | Blue Moon | 4R38     | Open heart, radial dial           |
+![Seiko 3D landing page with a black-dial Seiko 5 Sports watch in the studio](docs/images/seiko-3d-exhibition.jpg)
 
-Select a watch, choose **Explore mechanism**, then open **Views**. Try **Rear** to see the rotor or **Remove caseback** to expose the movement. Drag to orbit, scroll or pinch to zoom, and select a component for details. Arrow keys change watches in the collection and step through parts during inspection. Escape closes details or returns to the collection. The tour yields control on drag or zoom.
+## Collection
 
-## Local development
+| Reference | Watch                  | Caliber | Detail to look for                     |
+| --------- | ---------------------- | ------- | -------------------------------------- |
+| SRPD55K1  | 5 Sports               | 4R36    | Black dial and elapsed-time bezel      |
+| SRPD53K1  | 5 Sports Pepsi         | 4R36    | Two-tone bezel and day-date display    |
+| SSK003K1  | 5 Sports GMT Blueberry | 4R34    | Independent GMT hand and 24-hour bezel |
+| SRPE93K1  | Prospex Turtle         | 4R36    | Cushion case and solid steel caseback  |
+| SPB121J1  | Prospex Alpinist       | 6R35    | Internal compass ring and second crown |
+| SSA405J1  | Presage Blue Moon      | 4R38    | Open-heart dial and exposed balance    |
 
-Use Node.js 22.12 or later and a browser with hardware-accelerated WebGL. Clone the repository and run the following commands from its root.
+## Features
+
+| View or control         | What you can explore                                                                                      |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Collection**          | Compare six procedural models, orbit the watch, and zoom into the dial.                                   |
+| **Caseback**            | View the rotor through an exhibition window where fitted, or remove and refit the caseback.               |
+| **Movement**            | Follow the mainspring, gears, escapement, and balance at normal or reduced speed.                         |
+| **Exploded view**       | Separate the assembly, toggle labels, and select parts for descriptions.                                  |
+| **X-ray and blueprint** | Look through the assembled case or switch to a technical wireframe.                                       |
+| **Model controls**      | Wind and set the hands, adjust supported calendars, and operate the GMT or compass controls where fitted. |
+
+![An exploded Seiko SSK003K1 in the mechanism viewer](docs/images/seiko-3d-movement.jpg)
+
+Open a model and select **Explore mechanism**. Use **Views → Rear** to see the caseback. Drag to orbit, scroll or pinch to zoom, and select a component for details. Arrow keys switch watches in the collection or step through parts during inspection. Escape closes the detail panel or returns to the collection. [Open the GMT mechanism](https://seiko-3d.vercel.app/#mechanism-SSK003K1).
+
+## Getting started
+
+Use Node.js 22.12 or later and a browser with WebGL 2.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the Vite URL ending in `/seiko-srpd55k1/`. Serve the application over HTTP. The HTML in the root is the generated GitHub Pages entry point. Edit [src/index.html](src/index.html) and the modules in [src](src/) instead. The build bundles Three.js r160, OrbitControls, the easing library and the shaders locally. The viewer makes no runtime CDN requests.
+Open the URL printed by Vite. The project builds its geometry, materials, and studio lighting in the browser. It requires no API keys or runtime CDN.
 
-| Command             | Purpose                                               |
-| ------------------- | ----------------------------------------------------- |
-| `npm install`       | Install dependencies when updating the lockfile       |
-| `npm run dev`       | Start Vite with hot reloading                         |
-| `npm run typecheck` | Check the strict TypeScript modules                   |
-| `npm run lint`      | Check source and tests with ESLint                    |
-| `npm run format`    | Format source, tests and configuration with Prettier  |
-| `npm test`          | Test the train, catalogue, animation curves and cache |
-| `npm run build`     | Build the static site in `dist/`                      |
-| `npm run preview`   | Serve the current production build                    |
-| `npm run test:e2e`  | Run Playwright against the production build           |
+| Command             | Purpose                                                             |
+| ------------------- | ------------------------------------------------------------------- |
+| `npm run build`     | Build the static exhibition into `dist/`.                           |
+| `npm run preview`   | Serve the latest production build locally.                          |
+| `npm run typecheck` | Check the strict TypeScript modules.                                |
+| `npm run lint`      | Check source and tests with ESLint.                                 |
+| `npm run format`    | Format source, tests, and configuration.                            |
+| `npm test`          | Run unit tests for the gear train, catalogue, animation, and cache. |
+| `npm run test:e2e`  | Run the browser tests against the production build.                 |
 
-### Browser tests
-
-```sh
-npx playwright install chromium firefox webkit
-npm run build
-npm run test:e2e
-```
-
-Playwright starts the preview server automatically. Use `npm run test:e2e -- --project=chromium` for a focused run. Set `CHROMIUM_PATH` to an existing Chromium-family executable if needed. The optional `TEST_STATIC=1` mode intercepts the preview URLs and responds with the same built files when localhost is unavailable. Clear that variable for a real HTTP test.
-
-The browser suite covers all six deep links, caseback controls, reassembly, labels, lume where present, X-ray, blueprint, tour interruption and browser history. It resizes touch views to phone and tablet dimensions. Chromium requires WebGL 2. Firefox and WebKit report skips when the runner has no WebGL 2 context. Check the run summary before claiming coverage. Test reduced motion and normal speed separately when changing transitions.
+For the browser suite, run `npx playwright install chromium firefox webkit`, then `npm run build` and `npm run test:e2e`. The suite checks all six deep links, inspection modes, watch changes, and responsive controls. Add `-- --project=chromium` for a focused run.
 
 ## Source guide
 
-| Location                                                    | Responsibility                                                                             |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [main.ts](src/main.ts) and [bootstrap.ts](src/bootstrap.ts) | Load the viewer, register controls and release GPU and audio resources on exit             |
-| [core](src/core/)                                           | Renderer, view sizing, render passes, frame scheduler, state and model cache               |
-| [watches](src/watches/)                                     | Model catalogue, staged assembly, independent part builders, batching and picking metadata |
-| [movement](src/movement/)                                   | Caliber data, train equations, mechanical meshes and animation                             |
-| [materials](src/materials/) and [shaders](src/shaders/)     | Physical finishes, studio lighting, generated maps, crystal highlights and contact shadows |
-| [animation](src/animation/)                                 | Tour, camera interpolation, layer travel and cached model changes                          |
-| [interaction](src/interaction/)                             | OrbitControls, touch input, raycasting and component inspection                            |
-| [ui](src/ui/) and [styles](src/styles/)                     | Collection, storytelling, controls, callouts, sound and responsive layout                  |
+| Directory                                                                                   | Responsibility                                                              |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [`src/core`](src/core/)                                                                     | WebGL renderer, frame scheduling, viewport, and shared state.               |
+| [`src/watches`](src/watches/)                                                               | Watch catalogue, procedural geometry, assembly, and model cache.            |
+| [`src/movement`](src/movement/)                                                             | Caliber data, movement geometry, and mechanical simulation.                 |
+| [`src/materials`](src/materials/) and [`src/shaders`](src/shaders/)                         | Studio light, generated finishes, contact shadows, and crystal reflections. |
+| [`src/animation`](src/animation/)                                                           | Camera, tour, model transitions, and exploded layers.                       |
+| [`src/interaction`](src/interaction/), [`src/ui`](src/ui/), and [`src/styles`](src/styles/) | Touch input, component picking, controls, and responsive layout.            |
 
-The application uses strict TypeScript for the entry points, renderer, state, catalogue, factory and numerical routines. The procedural geometry and several interaction controllers remain ES modules in JavaScript. ESLint covers both languages. Native scroll position drives the story with a GSAP easing curve. This keeps touch and history navigation under browser control.
+[Development guide](docs/development.md) · [Performance measurements](docs/performance.md)
 
-### Frame lifecycle
+## Deployment
 
-1. The engine samples elapsed time. The mechanical clock advances independently from the capped camera timestep.
-2. Story mode or inspection updates the camera, simulation and component transforms.
-3. Visibility and material passes resolve the current cutaway. Front and back shadow maps refresh when their casters change.
-4. The renderer draws the scene. Labels are projected after camera updates. A paused, stationary inspection can skip the draw.
+The primary exhibition runs on [Vercel](https://seiko-3d.vercel.app/). [`vercel.json`](vercel.json) builds the site at the domain root.
 
-The model cache keeps two completed assemblies. A new selection builds in bounded stages and uploads meshes before the glide begins. Repeated selections replace pending work or queue the next destination. Keep expensive construction outside the frame loop. Use the quality controller for adaptive resolution and the browser performance panel to investigate cold switches separately from steady motion.
+GitHub Pages serves the root of `main`. The [Exhibition workflow](.github/workflows/checks.yml) runs unit and browser checks before publishing the generated `index.html` and `release/` files. The Pages build uses relative asset URLs so it can load from the repository's project path. Edit [`src/index.html`](src/index.html) and the source modules for application changes.
 
-### Add a watch
+## About this project
 
-1. Add a unique reference to [catalogue.ts](src/watches/catalogue.ts). Use millimetres and an existing design when it fits. Add a new design variant only for a different geometry family.
-2. Select a caliber in [calibers.ts](src/movement/calibers.ts). For a new movement, document the beat frequency, reserve, dimensions, gear ratios and any layout changes in the movement builder.
-3. Set the appropriate construction flags in [factory.ts](src/watches/factory.ts). Keep reference-specific dimensions out of the renderer. Check the rear aperture, crystal, crown placement and date alignment at macro scale.
-4. Verify the thumbnail, model link and movement link. Catalogue-driven tests pick up the new reference automatically. Review the hero copy and rail capacity if the collection size changes.
-
-### Add a component or finish
-
-Use the `part` helper in [createTools.js](src/watches/createTools.js) to create the part group, stable ID, description, rest position, travel vector and label anchor. The dial lies in XY and +Z points toward the crystal. At the reference scale one scene unit is ten millimetres. Register the part in the inspection order in [finishAssembly.js](src/watches/finishAssembly.js). Add a lead in [layers.ts](src/animation/layers.ts) if it needs a specific separation order. Preserve independently moving transforms during batching.
-
-Use the assembly texture owner for generated canvas maps so eviction releases them. Crystal GLSL is imported as raw text by the lens builder. The contact shader is inserted into the standard material lighting pass. After changing shaders, inspect both faces, oblique views, X-ray and blueprint. Recheck the shader insertion point before upgrading Three.js.
-
-## Publishing and rollback
-
-GitHub Pages serves the root of `main`. The source lives under `src/`. The generated root HTML and `release/` are versioned together so the public URL can serve a complete build without a separate hosting service. Git marks both as generated. The Vite base path must match the repository name.
-
-The [Exhibition workflow](.github/workflows/checks.yml) installs the lockfile, checks types, runs ESLint and Vitest, builds once and hands the same artifact to each browser job. Pull requests validate without publishing. The publish job synchronizes only the generated files after successful checks. A changed release on main requests a Pages build. To repeat a deployment, run the workflow from the Actions tab on main.
-
-To roll back, create a branch from main, revert the source change that introduced the regression, and submit the revert through the same checks. For a merge commit use `git revert -m 1 <merge-sha>`. Restore generated files from the matching release together. The last single-file version is [3e1b2f4](https://github.com/eloooong/seiko-srpd55k1/commit/3e1b2f4beced889f5327bf4f084272252f93e331). Reverting the migration merge restores that layout without rewriting history.
-
-## Scope
-
-This project is an independent visualization. The internal clearances, hidden profiles, rotor dynamics and gear geometry are educational approximations. The dimensions are unsuitable for manufacturing or watch service. The optical model uses a procedural studio environment and an angle-dependent crystal shader. The Turtle has a solid back by design. The Presage lacks the lume control. First-time model builds can still produce short stalls on constrained hardware.
+Seiko 3D is an independent educational exhibition. The movements are procedural reconstructions with simplified geometry and clearances. Use manufacturer documentation for service or repair.
