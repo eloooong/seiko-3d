@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Six Seiko mechanical watches in interactive 3D. Explore the dials, movements and individual components."
+    />
+    <meta name="theme-color" content="#080808" />
+    <title>The Art of Time — Seiko in motion</title>
+  </head>
+  <body>
+    <main id="app">
+      <div id="nightField" aria-hidden="true"></div>
+      <div id="printField" aria-hidden="true"></div>
+      <canvas
+        id="stage"
+        aria-label="Seiko 5 Sports SRPD55K1. Drag to orbit, scroll or pinch to zoom, click a part to inspect."
+        tabindex="0"
+      ></canvas>
+      <div id="veil"></div>
+      <header>
+        <div class="brand" tabindex="0" role="button" aria-label="Seiko · Back to top">
+          <svg viewBox="0 0 235 42" aria-hidden="true">
+            <path
+              id="signature"
+              fill-rule="evenodd"
+              d="M39 2h-5v2C24-1 2-1 2 13c0 11 12 12 21 13 7 1 10 2 10 5 0 7-24 6-27-5H1v14h5v-3c8 5 36 8 36-8 0-11-13-12-23-14-6-1-9-2-9-5 0-7 22-6 24 5h5ZM44 2h46v14h-5l-2-8H60v10h12v-5h5v16h-5v-5H60v10h23l2-8h5v14H44v-6h6V8h-6ZM94 2h25v6h-7v26h7v6H94v-6h7V8h-7ZM123 2h24v6h-7v13l18-13h-6V2h24v6h-7l-16 12 17 14h7v6h-26v-6h5l-11-10-5 4v6h6v6h-23v-6h6V8h-6ZM204 0C166 0 166 42 204 42S242 0 204 0ZM204 6C227 6 227 36 204 36S181 6 204 6Z"
+            />
+          </svg>
+          <svg class="shield" viewBox="0 0 96 44" aria-hidden="true">
+            <path
+              id="five"
+              d="M8 3 46 2 29 10 18 10 15 16 20 17 62 1 88 3 96 25 47 44 33 38 78 21 76 15 72 14 25 33 0 26Z"
+            />
+          </svg>
+        </div>
+        <div class="actions">
+          <button id="viewBtn" aria-expanded="false" aria-controls="views">
+            Views <span aria-hidden="true">⌄</span>
+          </button>
+          <button id="lume" title="Toggle luminous dial" aria-label="Lume" aria-pressed="false">
+            <svg viewBox="0 0 24 24">
+              <path d="M20.9 14.4A9.4 9.4 0 0 1 9.6 3.1a9.4 9.4 0 1 0 11.3 11.3Z" /></svg
+            ><span>Lume</span>
+          </button>
+          <i></i><button id="reset" title="Reset watch and camera" aria-label="Reset"></button
+          ><button id="full" title="Enter fullscreen" aria-label="Enter fullscreen"></button>
+        </div>
+        <nav id="nav" aria-label="Main navigation">
+          <button id="toCollection">Collection</button>
+          <button id="toLab">Mechanism</button>
+          <button id="about">About</button>
+          <button
+            id="audio"
+            aria-pressed="false"
+            aria-label="Watch sound"
+            title="Toggle ticking sound"
+          >
+            <svg viewBox="0 0 26 24">
+              <path d="M2 10v4m5-8v12m5-16v20M17 7v10m5-8v6" />
+              <path class="mute" d="M2 22 24 2" />
+            </svg>
+          </button>
+        </nav>
+        <button id="return" aria-label="Back to collection" class="mini">
+          ← &nbsp; Collection
+        </button>
+      </header>
+      <section id="cover" class="layer">
+        <div id="headline">
+          <h1>The art<br />of time<span>.</span></h1>
+          <p>Six timepieces.<br />A study in Japanese mechanical precision.</p>
+          <button id="explore" class="link">
+            Explore collection <svg viewBox="0 0 24 24"><path d="M4 5l15 14M5 19h14V5" /></svg>
+          </button>
+        </div>
+        <button id="scroll" class="mini"><i></i>Scroll</button>
+        <div id="signatureText"><span>5 Sports</span><small>SRPD55K1</small></div>
+      </section>
+      <section id="collection" class="layer" inert>
+        <div id="product">
+          <div id="titleBlock" aria-live="polite">
+            <div id="series" class="mini"></div>
+            <h2 id="name"></h2>
+            <div class="ref" id="reference"></div>
+          </div>
+          <button id="specs" aria-expanded="false" aria-controls="details">
+            Specifications <span>+</span>
+          </button>
+          <div id="details">
+            <p id="description"></p>
+            <dl id="data"></dl>
+          </div>
+          <button id="enter" class="link">Explore mechanism <span>→</span></button>
+        </div>
+        <div id="rail" role="group" aria-label="Choose a timepiece"></div>
+        <div id="counter">
+          <button id="prior" aria-label="Previous watch">←</button>
+          <span id="number">01</span><i></i>06
+          <button id="after" aria-label="Next watch">→</button>
+        </div>
+        <div id="zoom">
+          <button id="less" aria-label="Zoom out">−</button
+          ><button id="normal" aria-label="Reset orientation">Reset</button
+          ><button id="more" aria-label="Zoom in">+</button>
+        </div>
+        <button id="toStory" class="mini">Beneath the dial &nbsp; ↓</button>
+      </section>
+      <section id="story" class="layer" inert>
+        <div id="narrative">
+          <div class="mini" id="storyKicker"></div>
+          <h2 id="chapter"></h2>
+          <p id="explain"></p>
+        </div>
+        <div id="steps" aria-label="Movement chapters"></div>
+        <div id="credits">
+          An independent 3D study by Gelo. Unofficial visualization with simplified
+          movements.<button id="top">Back to top ↑</button>
+        </div>
+      </section>
+      <div id="lab" inert>
+        <div id="views" class="glass" hidden role="group" aria-label="Camera and caseback">
+          <button data-view="front">Front</button><button data-view="rear">Rear</button>
+          <button data-view="left">Left profile</button
+          ><button data-view="right">Right profile</button>
+          <button data-view="macro">Movement</button><button data-view="crown">Crown</button>
+          <button data-view="balance">Balance</button
+          ><button data-view="escape">Escapement · X-ray</button>
+          <button id="remove" data-view="remove">Remove caseback</button>
+        </div>
+        <section id="intro">
+          <div class="ref" id="labRef"></div>
+          <h2 id="labName"></h2>
+          <p id="labCal"></p>
+          <button id="special"></button>
+        </section>
+        <svg id="lines" aria-hidden="true"></svg>
+        <div id="callouts"></div>
+        <div id="spot"></div>
+        <section id="info" aria-live="polite">
+          <button id="close" aria-label="Close details"></button>
+          <div id="category"></div>
+          <h2></h2>
+          <p></p>
+          <div id="extra"></div>
+          <div class="pager">
+            <span></span><button class="round" id="prev" aria-label="Previous component"></button
+            ><button class="round" id="next" aria-label="Next component"></button>
+          </div>
+        </section>
+        <div id="pages">
+          <button class="round" id="backpage" aria-label="Previous labels"></button><span></span
+          ><button class="round" id="nextpage" aria-label="Next labels"></button>
+        </div>
+        <button id="auto" title="Auto Play" aria-label="Pause tour" aria-pressed="true">
+          <span class="dialControl"
+            ><svg id="ring" viewBox="0 0 46 46">
+              <circle cx="23" cy="23" r="21" />
+              <circle class="elapsed" cx="23" cy="23" r="21" pathLength="100" /></svg
+            ><span id="tourIcon"></span
+          ></span>
+          <span id="tourText">Pause tour</span>
+        </button>
+        <div id="guide">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 7c4-6 18-4 18 5s-14 11-18 5m0 0h5m-5 0v5" />
+            <circle cx="11" cy="12" r="2" /></svg
+          >Drag to rotate<b></b>Scroll to zoom<b></b>Click to inspect
+        </div>
+        <footer id="foot">
+          <div id="progress" aria-label="Tour chapters"></div>
+          <div id="tools" role="group" aria-label="Watch views"></div>
+          <div id="motion">
+            <button
+              id="adjust"
+              title="Adjust distance and speed"
+              aria-controls="ranges"
+              aria-expanded="false"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M3 7h4m4 0h10M3 17h10m4 0h4" />
+                <circle cx="9" cy="7" r="2.4" />
+                <circle cx="15" cy="17" r="2.4" /></svg
+              >Adjust
+            </button>
+          </div>
+          <div id="ranges" class="glass" hidden>
+            <label class="range"
+              >Explosion distance<input
+                id="distance"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value="0"
+                aria-label="Explosion distance"
+              /><output for="distance">0%</output></label
+            >
+            <label class="range"
+              >Animation speed<input
+                id="speed"
+                type="range"
+                min="5"
+                max="300"
+                step="5"
+                value="100"
+                aria-label="Animation speed"
+              /><output for="speed">1×</output></label
+            >
+          </div>
+        </footer>
+      </div>
+      <div id="loading" role="status">Preparing the watch…</div>
+      <div id="tooltip"></div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

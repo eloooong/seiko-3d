@@ -1,8 +1,12 @@
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  root: 'src',
   base: '/seiko-srpd55k1/',
   build: {
+    outDir: '../dist',
+    emptyOutDir: true,
+    assetsDir: 'release',
     target: 'es2022',
     rollupOptions: {
       output: {

@@ -18,11 +18,11 @@ test.afterEach(async ({ page }) => {
   expect(errors.get(page)).toEqual([])
 })
 async function open(page: Page, hash = '') {
-  if(process.env.TEST_STATIC){
-    await page.route('**/seiko-srpd55k1/**',route=>{
-      const url=new URL(route.request().url())
-      const path=url.pathname.slice('/seiko-srpd55k1/'.length)||'index.html'
-      return route.fulfill({path:'dist/'+path})
+  if (process.env.TEST_STATIC) {
+    await page.route('**/seiko-srpd55k1/**', (route) => {
+      const url = new URL(route.request().url())
+      const path = url.pathname.slice('/seiko-srpd55k1/'.length) || 'index.html'
+      return route.fulfill({ path: 'dist/' + path })
     })
   }
   await page.goto('./' + hash)

@@ -9,14 +9,16 @@ export default defineConfig({
     baseURL,
     viewport: { width: 1024, height: 720 },
     trace: 'retain-on-failure',
-    contextOptions:{reducedMotion:'reduce'},
+    contextOptions: { reducedMotion: 'reduce' },
   },
-  webServer: process.env.TEST_STATIC ? undefined : {
-    command: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 60000,
-  },
+  webServer: process.env.TEST_STATIC
+    ? undefined
+    : {
+        command: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
+        url: baseURL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 60000,
+      },
   projects: [
     {
       name: 'chromium',
