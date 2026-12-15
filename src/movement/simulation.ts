@@ -1,21 +1,23 @@
 import { selection, mechanism, display } from '../core/state'
 import { TAU, cos, sin, PI, clamp, smooth, lerp } from '../core/math'
 import { controls, camera } from '../core/renderer'
-import { eyeVector } from '../watches/caseback'
-import { phaseFor } from '../animation/explosion'
+import { Vector3 } from 'three'
+import { phaseFor } from '../animation/layers'
 import { trainAt } from './train'
-function settle(current, target, dt) {
+const eyeVector = new Vector3()
+const initialSeconds = 10 * 3600 + 8 * 60 + 42
+
+function settle(current: number, target: number, dt: number) {
   if (Math.abs(current - target) < 0.0002) return target
   return lerp(current, target, 1 - Math.exp(-14 * dt))
 }
-function adjustWatch(dt) {
+function adjustWatch(dt: number) {
   const model = selection.active
+  if (!model) return
   model.calendar.dayStep = settle(model.calendar.dayStep, model.calendar.day, dt)
   model.calendar.dateStep = settle(model.calendar.dateStep, model.calendar.date, dt)
-  const dayOffset = Math.floor(
-    (mechanism.elapsed + mechanism.timeTrim + 10 * 3600 + 8 * 60 + 42) / 86400,
-  )
-  const phase = (mechanism.elapsed + mechanism.timeTrim + 36522) % 86400
+  const dayOffset = Math.floor((mechanism.elapsed + mechanism.timeTrim + initialSeconds) / 86400)
+  const phase = (mechanism.elapsed + mechanism.timeTrim + initialSeconds) % 86400
   const dateIndex = dayOffset + smooth(clamp((phase - 85740) / 660))
   const dayIndex = dayOffset - (dayOffset > 0 ? 1 - smooth(clamp(phase / 2100)) : 0)
   if (model.weekDisk) model.weekDisk.rotation.z = ((model.calendar.dayStep + dayIndex) * TAU) / 7
@@ -25,8 +27,7 @@ function adjustWatch(dt) {
   if (model.byId.gmt) {
     model.byId.gmt.g.rotation.z =
       -TAU *
-      ((10 * 3600 + 8 * 60 + 42 + mechanism.elapsed + mechanism.timeTrim) / 86400 +
-        mechanism.gmtOffset / 24)
+      ((initialSeconds + mechanism.elapsed + mechanism.timeTrim) / 86400 + mechanism.gmtOffset / 24)
     model.byId.transfer.g.rotation.z = model.byId.gmt.g.rotation.z
   }
   if (model.byId.compass) {
@@ -61,8 +62,9 @@ function adjustWatch(dt) {
 let lastRoll = 0,
   previousWind = 0
 
-function winding(dt) {
+function winding(dt: number) {
   const model = selection.active
+  if (!model) return
   // Pendulum in the movement's own plane. A wrist turn accelerates the eccentric mass.
   // Project gravity onto the local winding plane. Edge-on tilts reduce the torque.
   const parentAngle = model.movementMount.rotation.z + model.watch.rotation.z
@@ -117,8 +119,9 @@ function winding(dt) {
     model.byId.calendarWorks.g.userData.driver.rotation.z = -model.hours.rotation.z * 2
   model.setting.position.x = mechanism.stemStop * 0.052
 }
-function tick(dt) {
+function tick(dt: number) {
   const model = selection.active
+  if (!model) return
   const windingTime = dt
   if (mechanism.stemStop === 2) dt = 0
   mechanism.elapsed += dt
@@ -139,15 +142,15 @@ function tick(dt) {
     model.byId.click.g.rotation.z = 0.013 * Math.sin(48 * model.ratchet.rotation.z)
   // The outer stud stays fixed while the inner collet follows the moving staff.
   for (let i = 0, j = 0; i < model.hairPos.count; i++, j += 3) {
-    let f = Math.floor(i / 7) / (model.hairPos.count / 7 - 1),
+    const f = Math.floor(i / 7) / (model.hairPos.count / 7 - 1),
       a = model.balance.rotation.z * (1 - f),
       k = 1 - 0.054 * swing * sin(PI * f)
-    let x = model.hairOrigin[j],
+    const x = model.hairOrigin[j],
       y = model.hairOrigin[j + 1]
     model.hairPos.setXY(i, (x * cos(a) - y * sin(a)) * k, (x * sin(a) + y * cos(a)) * k)
   }
   model.hairPos.needsUpdate = true
-  const base = 10 * 3600 + 8 * 60 + 42 + mechanism.timeTrim
+  const base = initialSeconds + mechanism.timeTrim
   model.hours.rotation.z = (-TAU * (base + step)) / 43200
   model.minutes.rotation.z = (-TAU * (base + step)) / 3600
   model.seconds.rotation.z = (-TAU * (base + step)) / 60
@@ -164,15 +167,15 @@ export function initMovementSimulation() {
 export { tick, settle, adjustWatch }
 
 export function sameControls() {
+  const model = selection.active
+  if (!model) return false
   return (
-    mechanism.bezelTarget === selection.active.bezel.rotation.z &&
-    selection.active.calendar.day === selection.active.calendar.dayStep &&
-    selection.active.calendar.date === selection.active.calendar.dateStep &&
+    mechanism.bezelTarget === model.bezel.rotation.z &&
+    model.calendar.day === model.calendar.dayStep &&
+    model.calendar.date === model.calendar.dateStep &&
     mechanism.gmtOffset === mechanism.gmtTarget &&
-    (!selection.active.byId.compass ||
-      selection.active.byId.compass.g.rotation.z === mechanism.compassTarget) &&
+    (!model.byId.compass || model.byId.compass.g.rotation.z === mechanism.compassTarget) &&
     mechanism.windAngle === mechanism.turns - (mechanism.unscrewed ? TAU * 1.75 : 0) &&
-    selection.active.crown.userData.out ===
-      (mechanism.unscrewed ? 0.19 : 0) + mechanism.stemStop * 0.083
+    model.crown.userData.out === (mechanism.unscrewed ? 0.19 : 0) + mechanism.stemStop * 0.083
   )
 }

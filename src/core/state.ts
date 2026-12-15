@@ -1,4 +1,4 @@
-import type { Vector3, Group, Mesh } from 'three'
+import type { Vector3, Group, Mesh, Object3D, BufferAttribute } from 'three'
 import { lookup, type WatchSpec } from '../watches/catalogue'
 
 export interface Part {
@@ -9,7 +9,44 @@ export interface Part {
   travel: Vector3
   meshes: Mesh[]
 }
-export interface Assembly {
+type DrivenPart =
+  | 'center'
+  | 'third'
+  | 'fourth'
+  | 'escape'
+  | 'barrel'
+  | 'spring'
+  | 'balance'
+  | 'pallet'
+  | 'ratchet'
+  | 'rotor'
+  | 'reverser'
+  | 'movementMount'
+  | 'camDrive'
+  | 'lever'
+  | 'setting'
+  | 'minuteDrive'
+  | 'hourDrive'
+  | 'bezel'
+  | 'knob'
+  | 'crown'
+  | 'hours'
+  | 'minutes'
+  | 'seconds'
+
+/** Fully constructed watch. Catalogue previews never become active assemblies. */
+export interface Assembly extends Record<DrivenPart, Object3D> {
+  calendar: { day: number; date: number; dayStep: number; dateStep: number }
+  weekDisk?: Group
+  dateRing?: Group
+  dayDrive?: Object3D
+  hairPos: BufferAttribute
+  hairOrigin: Float32Array
+  c0: number
+  d0: number
+  f0: number
+  e0: number
+
   index: number
   spec: WatchSpec
   watch: Group

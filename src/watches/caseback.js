@@ -79,4 +79,4 @@ function resetCase() {
   $('#views').hidden = true
   $('#viewBtn').setAttribute('aria-expanded', 'false')
 }
-export { rearIds, eyeVector, resetCase, casePose }
+export { rearIds, resetCase, casePose }

@@ -19,8 +19,10 @@ import { adjustWatch, tick } from '../movement/simulation'
 import { manualFrame } from './transitions'
 import { runShow, duration } from './tour'
 import { interpolateView } from './camera'
-function studioFrame(dt) {
+function studioFrame(dt: number) {
   const model = selection.active
+  if (!model) return
+
   if (motion.auto) {
     playback.time = (playback.time + dt) % duration
     runShow(dt)
@@ -36,7 +38,7 @@ function studioFrame(dt) {
   adjustWatch(dt)
   model.watch.position.z = 1.65 * display.spread
   framing(display.spread)
-  if (navigation.labBlend > 0) {
+  if (navigation.labBlend > 0 && navigation.entryView) {
     navigation.labBlend = reduced ? 0 : Math.max(0, navigation.labBlend - dt / 0.86)
     const k = smooth(navigation.labBlend)
     const endX = layout.shift * (1 - smooth((0.93 - camera.position.length() / layout.home) / 0.13))

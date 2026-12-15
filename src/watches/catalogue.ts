@@ -104,7 +104,7 @@ const references = [
     features: 'Day and date',
     caliber: '4R36',
     design: 'turtle',
-    backOuter: 1.925,
+    backOuter: 1.84,
   },
   {
     ref: 'SPB121J1',

@@ -81,3 +81,9 @@ it('avoids reacting to a single slow sample', () => {
   for (let n = 0; n < 24; n++) scale = q.sample(70, scale)
   expect(scale).toBe(1)
 })
+
+it('uses the recessed steel cover profile on the Turtle', () => {
+  const model = catalogue[lookup('SRPE93K1')]
+  expect(model.solid).toBe(true)
+  expect(model.backOuter).toBeCloseTo(1.84)
+})

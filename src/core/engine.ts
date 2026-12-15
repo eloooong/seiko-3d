@@ -173,7 +173,6 @@ export function initCoreEngine() {
   route()
   requestedFrame = requestAnimationFrame(frame)
 }
-export { sameControls }
 
 export function stop() {
   cancelAnimationFrame(requestedFrame)

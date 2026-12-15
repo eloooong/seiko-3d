@@ -60,6 +60,7 @@ for (const m of catalogue) {
   test(m.ref + ' rear view, settings and reversible layers', async ({ page }) => {
     await open(page, '#mechanism-' + m.ref)
     await expect(page.locator('#stage')).toHaveAttribute('aria-label', new RegExp(m.ref))
+    await press(page, 'sim', false)
     await view(page, 'rear')
     await expect(page.locator('#app')).toHaveClass(/detail/)
     await view(page, 'remove')

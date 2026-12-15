@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: exhibition-${{ github.ref }}
+  group: verify-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -41,7 +41,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, firefox, webkit]
+        include:
+          - { engine: chromium, shard: 1, total: 2 }
+          - { engine: chromium, shard: 2, total: 2 }
+          - { engine: webkit, shard: 1, total: 2 }
+          - { engine: webkit, shard: 2, total: 2 }
+          - { engine: firefox, shard: 1, total: 1 }
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -54,13 +59,17 @@ jobs:
           name: production
           path: dist
       - run: npx playwright install --with-deps ${{ matrix.engine }}
-      - run: xvfb-run -a npm run test:e2e -- --project=${{ matrix.engine }} --reporter=list
+      - run: >-
+          xvfb-run -a npm run test:e2e --
+          --project=${{ matrix.engine }}
+          --fully-parallel --shard=${{ matrix.shard }}/${{ matrix.total }}
+          --reporter=list --max-failures=1
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
       - uses: actions/upload-artifact@v6
         if: failure()
         with:
-          name: traces-${{ matrix.engine }}
+          name: traces-${{ matrix.engine }}-${{ matrix.shard }}
           path: test-results
           retention-days: 3
 
