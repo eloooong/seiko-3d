@@ -1,0 +1,176 @@
+/* The canvas remains mounted under the changing captions. */
+@property --haze {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #393b3d;
+}
+#app {
+  transition: --haze 0.25s linear;
+}
+#app.studio #stage {
+  outline: none;
+}
+#stage {
+  transition: opacity 0.55s ease;
+}
+#app.changing #stage {
+  mask-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, var(--end-alpha)) 10%,
+    black 31%,
+    black 77%,
+    rgba(0, 0, 0, var(--end-alpha)) 89%
+  );
+}
+#headline h1,
+#headline p,
+#explore,
+#rail button,
+#signatureText {
+  will-change: opacity, translate;
+}
+#headline p {
+  color: #c6c6c4;
+}
+#app .brand,
+#foot button,
+#auto,
+#viewBtn,
+.link,
+nav button,
+#rail button,
+#extra button,
+#counter button,
+#zoom button,
+#views button {
+  transition:
+    color 0.23s,
+    opacity 0.32s,
+    translate 0.28s cubic-bezier(0.2, 0.7, 0.24, 1),
+    background-color 0.24s;
+}
+#rail button[data-pending] {
+  opacity: 0.9;
+  translate: 0 -2px;
+}
+#rail button canvas {
+  transition: scale 0.38s cubic-bezier(0.2, 0.74, 0.25, 1);
+}
+#rail button[aria-pressed='true'] canvas {
+  scale: 1.055;
+}
+#app.changing #rail button {
+  transition-duration: 0.18s;
+}
+#info {
+  transition:
+    opacity 0.28s ease,
+    visibility 0.28s,
+    translate 0.32s ease;
+  translate: -8px 0;
+}
+.inspect #info {
+  translate: 0 0;
+}
+#info h2,
+#extra,
+#info p {
+  overflow-wrap: anywhere;
+}
+#info #extra button {
+  min-height: 32px;
+}
+#views:not([hidden]),
+#ranges:not([hidden]),
+.call,
+#tooltip,
+#app.studio #foot,
+#app.studio #auto,
+#app.studio #intro,
+#app.studio .actions,
+#app.studio #return {
+  animation: reveal 0.33s cubic-bezier(0.21, 0.8, 0.3, 1) both;
+}
+#app.studio #foot {
+  animation-delay: 0.085s;
+}
+#app.studio #intro {
+  animation-delay: 0.09s;
+  animation-fill-mode: backwards;
+}
+.call {
+  transition:
+    color 0.2s,
+    border-color 0.25s;
+}
+#app:not(.studio) #nav {
+  animation: reveal 0.44s both;
+}
+#rail button:before {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+#toStory,
+#scroll,
+#counter,
+#zoom {
+  font-variant-numeric: tabular-nums;
+}
+#foot button svg,
+.link svg {
+  transition: transform 0.27s;
+}
+#foot button[aria-pressed='true'] svg {
+  transform: translateY(-1px);
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (hover: hover) {
+  #rail button:hover canvas {
+    scale: 1.075;
+  }
+  #foot button:hover svg {
+    transform: translateY(-2px);
+  }
+  .link:hover svg {
+    transform: translate(2px, 2px);
+  }
+  #views button:hover {
+    translate: 3px 0;
+  }
+}
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  #app.changing #stage {
+    mask-image: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, var(--end-alpha)),
+      black 11%,
+      black 89%,
+      rgba(0, 0, 0, var(--end-alpha))
+    );
+  }
+  #app #info {
+    translate: 0 8px;
+  }
+  #app.inspect #info {
+    translate: 0 0;
+  }
+  #foot button,
+  #nav button,
+  .actions button {
+    touch-action: manipulation;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

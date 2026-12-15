@@ -1,0 +1,10 @@
+export const PI = Math.PI,
+  TAU = 2 * PI,
+  sin = Math.sin,
+  cos = Math.cos,
+  clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
+  lerp = (a: number, b: number, t: number) => a + (b - a) * t,
+  smooth = (x: number) => ((x = clamp(x)), x * x * (3 - 2 * x)),
+  ease = (t: number, a: number, b: number) => smooth((t - a) / (b - a)),
+  polar = (r: number, a: number): [number, number] => [r * cos(a), r * sin(a)],
+  pad = (n: number) => String(n).padStart(2, '0')
