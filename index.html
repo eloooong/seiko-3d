@@ -440,6 +440,37 @@ header{height:44px;--brand-width:clamp(104px,8.8vw,158px)}
  #counter button,#zoom button{width:28px}
  #specs{font-size:11px}
 }
+#viewBtn{font-size:13px;gap:5px}
+#viewBtn span{font:17px Arial;transform:translateY(-2px);color:var(--accent)}
+#views{position:absolute;top:calc(max(var(--top),env(safe-area-inset-top)) + 47px);right:var(--side);z-index:13;width:min(312px,90vw);display:grid;grid-template-columns:1fr 1fr;padding:10px 16px;max-height:calc(100% - 84px);overflow:auto;pointer-events:auto;touch-action:pan-y}
+#views button{font-size:13px;justify-content:flex-start;min-height:42px;white-space:nowrap}
+#views #remove{grid-column:span 2;border-top:1px solid var(--hair);color:var(--accent);margin-top:4px}
+#remove:disabled{opacity:.4;cursor:default}
+#extra{flex-wrap:wrap;gap:4px 12px}
+#info{max-height:calc(100% - var(--bar) - 115px)}
+.studio.inspect #auto{visibility:hidden}
+.studio.detail #intro,.studio.detail #guide{visibility:hidden}
+#app.studio #veil{background:linear-gradient(180deg,#080808cd,transparent 18%,transparent 75%,#080808ed 94%)}
+#app.studio header{filter:drop-shadow(0 1px 3px #000)}
+#app.studio .brand:focus:not(:focus-visible),#return:focus:not(:focus-visible){outline:0}
+#views{background:#101216f5}
+@media (max-width:800px) and (orientation:portrait){
+ #app.studio #veil{background:linear-gradient(180deg,#080808dc,transparent 16%,transparent 75%,#080808f2 92%)}
+}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ #viewBtn{font-size:12px;gap:2px}
+ .actions{gap:clamp(4px,1.7vw,10px)}
+ #app #info{max-height:min(35svh,calc(100% - var(--bar) - 74px))}
+ #info .pager{padding-top:7px}
+ #extra button{padding:6px 0;font-size:12px}
+}
+@media(max-width:405px){
+ .studio #return{font-size:0;width:37px;left:calc(var(--brand-width) + 4px)}
+ .studio #return:before{content:"←";font-size:19px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #app #info{top:calc(50% - 3px);max-height:calc(100% - var(--bar) - 70px)}
+}
 </style>
 </head>
 <body>
@@ -452,6 +483,7 @@ header{height:44px;--brand-width:clamp(104px,8.8vw,158px)}
   <svg class="shield" viewBox="0 0 96 44" aria-hidden="true"><path id="five" d="M8 3 46 2 29 10 18 10 15 16 20 17 62 1 88 3 96 25 47 44 33 38 78 21 76 15 72 14 25 33 0 26Z"/></svg>
  </div>
  <div class="actions">
+  <button id="viewBtn" aria-expanded="false" aria-controls="views">Views <span aria-hidden="true">⌄</span></button>
   <button id="lume" title="Toggle luminous dial" aria-label="Lume" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20.9 14.4A9.4 9.4 0 0 1 9.6 3.1a9.4 9.4 0 1 0 11.3 11.3Z"/></svg><span>Lume</span></button>
   <i></i><button id="reset" title="Reset watch and camera" aria-label="Reset"></button><button id="full" title="Enter fullscreen" aria-label="Enter fullscreen"></button>
  </div>
@@ -463,7 +495,7 @@ header{height:44px;--brand-width:clamp(104px,8.8vw,158px)}
   <svg viewBox="0 0 26 24"><path d="M2 10v4m5-8v12m5-16v20M17 7v10m5-8v6"/><path class="mute" d="M2 22 24 2"/></svg>
  </button>
 </nav>
-<button id="return" class="mini">← &nbsp; Collection</button>
+<button id="return" aria-label="Back to collection" class="mini">← &nbsp; Collection</button>
 </header>
 <section id="cover" class="layer">
  <div id="headline">
@@ -503,6 +535,13 @@ header{height:44px;--brand-width:clamp(104px,8.8vw,158px)}
  <div id="credits">An independent 3D study by Gelo. Unofficial visualization with simplified movements.<button id="top">Back to top ↑</button></div>
 </section>
 <div id="lab" inert>
+ <div id="views" class="glass" hidden role="group" aria-label="Camera and caseback">
+   <button data-view="front">Front</button><button data-view="rear">Rear</button>
+   <button data-view="left">Left profile</button><button data-view="right">Right profile</button>
+   <button data-view="macro">Movement</button><button data-view="crown">Crown</button>
+   <button data-view="balance">Balance</button><button data-view="escape">Escapement · X-ray</button>
+   <button id="remove" data-view="remove">Remove caseback</button>
+ </div>
  <section id="intro">
   <div class="ref" id="labRef"></div>
   <h2 id="labName"></h2>
@@ -629,6 +668,8 @@ Object.assign(keyLight.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:1,far
 keyLight.shadow.camera.updateProjectionMatrix();
 keyLight.shadow.mapSize.setScalar(software?384:mobile?768:1536);keyLight.shadow.bias=-.00042;keyLight.shadow.normalBias=.004;keyLight.shadow.radius=2.75;
 soft(0xe3efff,.76,4,-1,4);soft(0xc6dbff,2,-3,4,-4);
+soft(0xfff5e6,2.7,3,2,-7);
+soft(0xcfe4ff,1.4,-4,-3,-4);
 scene.add(new T.HemisphereLight(0xffffff,0x90837b,.31));
 const motion={night:false,auto:false,sim:true,slow:false,xray:false,explode:false,blue:false,labels:false};
 const lineMat=new T.MeshBasicMaterial({wireframe:true,color:0xa2ddff,transparent:true,opacity:.34,depthWrite:false}),
@@ -664,6 +705,17 @@ const catalogue=[
  {ref:'SSA405J1',name:'Blue Moon',series:'Presage · Cocktail Time',diameter:40.5,cal:'4R38',reserve:41,water:'5 bar',glass:'Box Hardlex',color:'#243956',dial:'Midnight blue',
   text:'A radial pattern catches the light around a window into the oscillating balance.',feature:'See balance',target:'balance'}
 ];
+// Reference dimensions in millimetres. Four calibre layouts share a family of train components.
+// Seiko 4R36A & 6R35A parts guides, Seiko product sheets. 4R34/38 heights use NH-family proxies.
+// Rear aperture, recesses, hidden profiles and tooth modules are reconstructed, not factory tolerances.
+const sizes=[
+ [13.4,46,22,5.32],[13.4,46,22,5.32],[13.6,46,22,5.32],
+ [13.4,null,22,5.32],[13.2,46.4,20,5.25],[11.8,47.5,20,5.32]
+];
+catalogue.forEach((m,i)=>{
+ const [thickness,length,lugs,height]=sizes[i];
+ Object.assign(m,{thickness,length,lugs,height,back:i===3?'Solid steel':'Exhibition',features:['Day and date','Day and date','GMT and date','Day and date','Date and compass','Open heart'][i]})
+});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let scrollPosition=0,gsapEase=smooth;
 function connectScroll(){
@@ -690,6 +742,9 @@ history.scrollRestoration='manual';
 // Generate a single rigid assembly in stages so an incoming watch can be prepared between frames.
 function* construct(index,preview=false){
  const spec=catalogue[index];
+ const caseScale=spec.diameter/42.5,mm=v=>v/(10*caseScale);
+ const movementRadius=mm(27.4)/2, unit=movementRadius/1.63;
+ const rearBore=movementRadius+.035, backOuter=index===5?1.861:index===4?1.9:index===3?1.84:1.925;
  const pepsi=index===1,gmt=index===2,turtle=index===3,alpine=index===4,moon=index===5;
  const leather=alpine||moon,hasDay=index===0||pepsi||turtle;
  const textures=new Set();
@@ -947,22 +1002,71 @@ const sheen=mesh(glass,new T.CircleGeometry(1.547,seg),new T.ShaderMaterial({
 sheen.renderOrder=7;
 wire(glass,alloy(0xc9e4ff,.15,.6,{transparent:true,opacity:.4,depthWrite:false}),1.549,.007,.042,0,0,seg);
 const back=part('back',turtle?'Solid caseback':'Exhibition caseback','Exterior',turtle?'A threaded steel cover and gasket seal the movement for diving.':'The screw-in back protects the winding system. Its central window reveals the rotor and the oscillating balance.','Encloses the rotor',[0,0,-.561],[0,0,-4.14],[-1.48,-.85,0],.09);
-turned(back,steel,[[1.49,.163],[1.925,.163],[1.957,.035],[1.957,-.006],[1.844,-.109],[1.575,-.118],[1.49,-.065],[1.49,.163]]);
-ring(back,satin,1.603,1.822,.024,-.111);
-ring(back,black,1.472,1.56,.03,-.08);wire(back,steel,1.528,.009,-.1,0,0,seg);
-disc(back,turtle?satin:crystal,1.508,.027,-.06).renderOrder=5;
+// The section runs from the re-entrant lip across the flat engraving land to the shoulder.
+const bore=rearBore-.051,ro=backOuter;
+const circular=ownMap(paint(128,256,(ctx,w,h)=>{
+ for(let y=0;y<h;y++){
+  const l=205+random()*48;ctx.fillStyle='rgb('+l+','+l+','+l+')';ctx.fillRect(0,y,w,1)
+ }
+}));
+circular.wrapT=T.RepeatWrapping;circular.repeat.y=6;
+const brushedRim=alloy(0xc6c7c7,.33,.92,{map:circular});
+turned(back,brushedRim,[[bore,-.091],[bore+.034,-.118],[ro-.143,-.118],[ro-.107,-.102],[ro-.01,-.023],[ro,.012],[ro,.046],[ro-.094,.092],[ro-.094,.159],[ro-.169,.159],[ro-.169,.048],[bore+.057,.048],[bore+.057,-.006],[bore,-.006],[bore,-.091]]);
+wire(back,silver,bore+.046,.008,-.116,0,0,seg);
+wire(back,silver,ro-.145,.008,-.116,0,0,seg);
+wire(back,gun,bore+.095,.004,-.119,0,0,seg);
+ring(back,ebony,bore-.036,bore+.015,.044,-.063);
+wire(back,gun,bore-.03,.009,-.084,0,0,seg);
+ring(back,black,ro-.089,ro-.05,.028,.114);
+wire(back,ebony,ro-.055,.018,.131,0,0,seg);
+const threads=[];
+for(let i=0;i<=seg*3;i++){
+ let a=i*TAU/seg;
+ threads.push(new V(...polar(ro-.093,a),.091+.021*i/seg))
+}
+tube(back,satin,threads,.008,seg*3);
+if(turtle){
+ disc(back,caseSteel,bore+.018,.128,-.047);
+}else{
+ const optic=part('window','Rear crystal','Exterior','The mineral window seats inside the steel lip. Its central area passes the pointer through to the rotor and bridges. Select the edge to inspect the glass.','Sealed observation window',[0,0,-.61],[0,0,-3.67],[bore-.115,0,0],.065);
+ const lensMat=new T.MeshPhysicalMaterial({color:0xccdeea,metalness:.08,roughness:.09,clearcoat:.57,ior:1.52,transparent:true,depthWrite:false,opacity:.112});
+ const lens=disc(optic,lensMat,bore-.022,.073,0,0,0,.014);
+ lens.renderOrder=6;lens.userData.optic=true;optic.userData.pass=bore-.174;
+ wire(optic,alloy(0xa3bfd0,.18,.5,{transparent:true,opacity:.44,depthWrite:false}),bore-.051,.007,-.036,0,0,seg);
+ const highlight=mesh(optic,new T.CircleGeometry(bore-.036,seg),sheen.material.clone(),0,0,-.039);
+ highlight.rotation.y=PI;highlight.renderOrder=7
+}
+const holder=part('holder','Casing ring','Structure','A fitted spacer locates the caliber inside the case. The shoulder supports the dial and the relief at the crown admits the winding stem.','Centers the movement',[0,0,0],[0,0,-1.62],[1.51,.16,-.36],.22);
+const edge=movementRadius+.012;
+arc(holder,dark,edge,1.777,crownAngle+.105,crownAngle+TAU-.105,.578,-.06,.014);
+ring(holder,gun,edge,1.765,.065,-.392,0,0,.011);
+ring(holder,black,edge+.024,1.73,.049,-.437);
+ring(holder,satin,edge-.014,edge+.061,.027,-.444);
+ring(holder,satin,edge,1.725,.052,.253);
+for(let j=0;j<12;j++){
+ const a=crownAngle+(j+.5)*PI/6;
+ spoke(holder,gun,a,edge+.032,1.704,.069,.032,.282,.005);
+ if(j%3===1){
+  const foot=group(holder,...polar((edge+1.72)/2,a),-.465);
+  foot.rotation.x=PI;block(foot,steel,.198,.093,.022,0,0,.004);slot(foot,0,0,.016,.038,a)
+ }
+}
 let underside=group(back);underside.rotation.y=PI;
 for(let i=0;i<8;i++){
  const a=i*TAU/8;
- spoke(underside,gun,a,1.76,1.846,.143,.009,.122,.003)
+ spoke(underside,gun,a,ro-.172,ro-.105,.144,.013,.115,.003);
+ spoke(underside,dark,a,ro-.166,ro-.119,.118,.009,.123,.003)
 }
-const backMark=printed(underside,3.63,3.63,0,0,.137,(c,w)=>{
- c.translate(w/2,w/2);c.scale(w/3.63,w/3.63);
- let text=['SEIKO',spec.cal,'24 JEWELS',turtle?'200 m':spec.water.toUpperCase(),'STAINLESS STEEL','WATER RESISTANT','AUTOMATIC',spec.series.split(' ·')[0].toUpperCase().replace('SEIKO ','')];
+
+const backMark=printed(underside,3.85,3.85,0,0,.120,(c,w)=>{
+ c.translate(w/2,w/2);c.scale(w/3.85,w/3.85);
+ let text=['SEIKO',spec.cal,'24 JEWELS',turtle?'DIVER’S 200 m':spec.water.toUpperCase(),'STAINLESS STEEL','WATER RESISTANT','AUTOMATIC',spec.series.split(' ·')[0].toUpperCase().replace('SEIKO ','')];
  for(let i=0;i<8;i++){
   let s=text[i];for(let j=0;j<s.length;j++){
    c.save();c.rotate((i+.5)*PI/4+(j-(s.length-1)/2)*.038);
-   c.fillStyle='#131519';c.font='bold .083px Arial';c.textBaseline='middle';c.textAlign='center';c.fillText(s[j],0,-1.706);c.restore()
+   c.font='bold .075px Arial';c.textBaseline='middle';c.textAlign='center';
+   const y=-(rearBore+backOuter)*.5;
+   c.fillStyle='#ffffff80';c.fillText(s[j],.003,y+.004);c.fillStyle='#262727';c.fillText(s[j],0,y);c.restore()
   }
  }
 },1536);
@@ -970,14 +1074,21 @@ const backMark=printed(underside,3.63,3.63,0,0,.137,(c,w)=>{
 if(alpine)glass.scale.set(1.148,1.148,1);
 if(turtle){
  const medallion=group(underside);
- ring(medallion,steel,1.27,1.4,.05,.092);
- for(let j=0;j<13;j++){
-  const y=(j-6)*.151,w=Math.sqrt(1.23**2-y*y);
-  const pts=Array.from({length:37},(_,i)=>{const x=w*(i/18-1);return new V(x,y+.066*sin(x*6+j*.4),.094)});
-  tube(medallion,gun,pts,.015,42)
+ disc(medallion,satin,1.19,.045,.112);
+ for(const r of [1.137,1.171,1.234])wire(medallion,steel,r,.011,.142);
+ // Relief of a breaking wave on the solid diver's cover.
+ for(let i=0;i<8;i++){
+  const f=i/7,pts=[];
+  for(let j=0;j<=60;j++){
+   const t=j/60,a=-2.85+t*4.49;
+   pts.push(new V(-.24+(.8-f*.38)*cos(a)+t*.19,.14+(.73-.34*f)*sin(a),.141))
+  }
+  tube(medallion,steel,pts,.019,46)
  }
+ for(let j=0;j<5;j++)tube(medallion,steel,[new V(-.8,-.57+j*.07,.142),new V(-.13,-.91+j*.088,.142),new V(.6,-.66+j*.088,.142),new V(1,-.22+j*.082,.142)],.016,30);
+ for(let j=0;j<14;j++)disc(medallion,silver,.02+.021*random(),.018,.148,.17+random()*.62,.18+random()*.45,.006,14)
 }
-const links=[];
+const links=[],wings=[];
 const bracelet=part('strap',turtle?'Silicone strap':leather?'Leather strap':'Steel bracelet','Exterior',
  turtle?'Flexible accordion folds allow the silicone strap to expand over a diving suit.':leather?'A stitched leather band curves around the wrist. Spring bars connect the band to the lugs.':gmt?'Five rows of articulated steel links combine polished centers with brushed outer sections.':'Brushed steel links follow the wrist. Shaped end links sit between the 22 mm lugs.',
  turtle?'Flexible diving band':leather?'Stitched leather':gmt?'Five rows of links':'Three rows of links',[0,0,0],[0,0,-2.14],[.2,2.68,-.44]);
@@ -1006,7 +1117,7 @@ if(leather||turtle){
  const thread=alloy(alpine?0xcc9970:0x617692,.72,.04);
  const darkRubber=alloy(0x111315,.62,.02);
  for(const sign of [-1,1]){
-  const half=group(bracelet);if(sign<0)half.rotation.z=PI;
+  const half=group(bracelet);wings.push({half,sign});if(sign<0)half.rotation.z=PI;
   const a0=turtle?.639:.706;
   const widthAt=t=>1.043-.199*smooth(t*2);
   function bandPoint(t,x,offset=0){
@@ -1035,6 +1146,7 @@ if(leather||turtle){
   shell.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   shell.setIndex(idx);shell.computeVertexNormals();mesh(half,shell,band);
   const root=bandPoint(0,0,-.05);
+  wings.at(-1).pivot=root.clone();
   const bar=disc(half,steel,.069,2.43,root.z,0,root.y,.008,24);bar.rotation.y=PI/2;
   const wrap=disc(half,band,.165,2.08,root.z,0,root.y,.022,32);wrap.rotation.y=PI/2;
   if(leather){
@@ -1092,7 +1204,7 @@ function domedLink(parent,width,length,x,y,z,tilt){
  return piece
 }
 for(let sign of [1,-1]){
- const half=group(bracelet);
+ const half=group(bracelet);wings.push({half,sign});
  if(sign<0)half.rotation.z=PI;
  const end=poly(half,satin,[[-1.071,1.744],[-.54,1.96],[0,2.016],[.54,1.96],[1.071,1.744],[1.071,2.335],[-1.071,2.335]],.34,0,.02);
  const v=end.geometry.attributes.position;
@@ -1100,7 +1212,7 @@ for(let sign of [1,-1]){
  end.geometry.computeVertexNormals();
  const pin=disc(half,gun,.059,2.456,-.232,0,2.086,.008,24);
  pin.rotation.y=PI/2;
- const count=gmt?17:14;
+ wings.at(-1).pivot=new V(0,2.335,-.247);const count=gmt?17:14;
  function route(t){
   const angle=.736+t*(PI-.736);
   return [3.54*sin(angle),-2.93+3.575*cos(angle)]
@@ -1109,7 +1221,7 @@ for(let sign of [1,-1]){
   const [y,z]=route((i+.5)/count),[y0,z0]=route(i/count),[y1,z1]=route((i+1)/count);
   const link=group(half,0,y,z),pitch=Math.hypot(y1-y0,z1-z0),width=1-.126*Math.min(i/4,1);
   link.rotation.x=Math.atan2(z1-z0,y1-y0);
-  links.push({link,y,z,i});
+  links.push({link,y,z,i,sign});
   if(i%5===0)yield;
   block(link,gun,1.91*width,pitch*.98,.155,0,0,-.04,.026);
   for(let side of [-1,1]){
@@ -1181,46 +1293,72 @@ if(alpine){
 }
 yield;
 function* machinery(){
-// Openworked base and bearing seats
-const plate=part('plate','Mainplate','Structure','The mainplate locates the wheel pivots. Its precisely spaced bearing seats keep the pinions meshed as torque passes through the train.','Locates the wheel pivots',[0,0,-.206],[0,0,-1.25],[.62,1.23,0]);
-ring(plate,satin,1.434,1.782,.119,0,0,0,.017);ring(plate,gun,1.391,1.5,.08,0);
-
-for(let r of [1.535,1.56,1.71])wire(plate,gun,r,.008,.06,0,0,seg);
-for(let i=0;i<24;i++){let a=i*TAU/24;disc(plate,black,.038,.016,.06,...polar(1.634,a))}
-const B=[-.813,.438],C=[0,0],D=[.504,.329],F=[.915,-.117],E=[.671,-.54],L=[-.411,-.822];
+// Rear plates are viewed through the back along +Z. Relieve only the real work areas.
+const plate=part('plate','Mainplate','Structure','The plate supports the pivots and separates the winding train from the calendar. Each bearing has a stepped seat.','Locates the wheel pivots',[0,0,-.206],[0,0,-1.25],[.62,1.23,0]);
+const B=[-.813,.438],C=[0,0],D=[.504,.329],F=[.915,-.117],E=[.671,-.54];
+const balanceR=moon?.836*faceScale/unit:.96;
+const L=[-balanceR/Math.sqrt(5),-2*balanceR/Math.sqrt(5)];
 const dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
-// A pierced mainplate leaves the same running balance and train visible through the back.
-const plateOutline=new T.Shape();
-plateOutline.absarc(0,0,1.445,0,TAU);
-for(const [x,y,r] of [[...L,.513],[...F,.334],[...D,.328],[...B,.432],[...E,.16]]){
- const hole=new T.Path();
- hole.absarc(x,y,r,0,TAU,true);
- plateOutline.holes.push(hole);
- ring(plate,satin,r,r+.025,.021,-.065,x,y,.003)
+const rearDeck=alloy(0xbbbdbe,.39,.83,{map:brush}),rotorFinish=alloy(0xd3d1cd,.34,.84,{map:brush});
+const relief=alloy(0x737678,.43,.88,{map:brush});
+function bored(g,m,r,h,z,holes){
+ const s=new T.Shape();s.absarc(0,0,r,0,TAU);
+ for(const [x,y,d] of holes){const cut=new T.Path();cut.absarc(x,y,d,0,TAU,true);s.holes.push(cut)}
+ return shapeObj(g,m,s,h,z,.003,36)
 }
-shapeObj(plate,satin,plateOutline,.071,-.026,.003,32);
-for(const [x,y,r] of [[...B,.704],[...C,.49],[...D,.478],[...F,.451],[...E,.279],[...L,.594]]){
- ring(plate,gun,r*.905,r*.978,.024,.028,x,y);
- disc(plate,satin,.091,.064,.025,x,y);
- jewel(plate,x,y,.065,.061)
+const port=moon?.476:.562;
+bored(plate,rearDeck,1.596,.047,.019,[[...L,port],[...B,.092],[...D,.068],[...F,.064],[...E,.097],[0,0,.073]]);
+ring(plate,satin,1.592,1.63,.42,.226,0,0,.009);
+ring(plate,steel,1.547,1.619,.034,-.015);
+wire(plate,gun,1.565,.006,-.034);
+ring(plate,gun,port,port+.033,.031,.008,...L,.003);
+for(const [x,y,r] of [[...B,.085],[...C,.071],[...D,.073],[...F,.073],[...E,.064]]){
+ ring(plate,gun,r,r+.046,.031,.045,x,y);
+ disc(plate,satin,r,.023,.045,x,y);jewel(plate,x,y,.063,r*.81)
 }
-const rear=group(plate);
-rear.rotation.x=PI;
-const rearDeck=alloy(0x999ea5,.4,.95,{map:brush});
-const balanceCock=[[-1.3,.42],[-1.061,.371],[-.487,.7],[-.308,.793],[-.335,.903],[-.493,.949],[-.98,.874],[-1.131,.799]];
-poly(rear,rearDeck,balanceCock,.044,.096,.013);
-poly(rear,steel,[[.11,.04],[.34,.164],[.746,.244],[1.05,.17],[1.368,.285],[1.29,.54],[.986,.714],[.864,.485],[.594,.446],[.214,.33]],.041,.089,.009);
-poly(rear,caseSteel,[[-.249,-.21],[.329,-.526],[.584,-.49],[.814,-.521],[1.134,-.805],[.881,-1.059],[.347,-1.162],[.104,-.955],[-.275,-.71],[-.544,-.582]],.046,.081,.009);
-for(const [x,y] of [[-.411,.822],[.915,.117],[.504,-.329],[-.219,-.422]]){
- jewel(rear,x,y,.126,.078);
- ring(rear,steel,.082,.109,.018,.12,x,y)
+// The dial-side support is pierced at the Presage aperture only.
+const frontPlate=group(plate,0,0,.437);
+const piercings=[[0,0,.118],[...D,.09],[...F,.079],[...E,.067],[...B,.117]];
+if(moon)piercings.push([...L,.47]);
+bored(frontPlate,satin,1.598,.025,0,piercings);
+ring(frontPlate,gun,1.523,1.584,.022,.017);
+for(let j=0;j<8;j++)slot(frontPlate,...polar(1.47,j*PI/4),.019,.048,j*.77);
+const rear=group(plate);rear.rotation.x=PI;
+const lx=L[0],ly=-L[1];
+if(!moon){
+ // Closed dial variants have a recessed floor behind the balance, with a central staff bearing.
+ const well=group(plate,lx,L[1],.186);well.rotation.x=PI;
+ disc(well,relief,port+.006,.033,0);
+ for(const r of [.193,.265,.43,.51])wire(well,gun,r,.003,.018,0,0,46);
+ ring(well,steel,.068,.156,.014,.024);
+ jewel(well,0,0,.037,.079);
+ arc(well,satin,.36,.474,.09,2.4,.017,.026,.003);
+ for(const a of [.34,2.1])slot(well,...polar(.409,a),.039,.037,a)
 }
-for(const [x,y] of [[-1.052,.611],[-1.235,-.111],[.702,-.862],[1.197,.357],[.137,1.246],[-.475,-1.174]]){
- slot(rear,x,y,.122,.068)
+
+// Balance cock, index scale, regulator, stud and three-lobed shock spring.
+poly(rear,rearDeck,[[-1.44,.28],[-1.26,.192],[lx-.14,ly-.138],[lx+.019,ly-.15],[lx+.16,ly-.07],[lx+.149,ly+.09],[lx-.05,ly+.18],[-1.068,.87],[-1.242,.778]],.047,.088,.009);
+for(const [x,y,r] of [[-1.17,.524,.08],[-1.349,.356,.049]])slot(rear,x,y,.113,r,-.76);
+ring(rear,gun,.116,.169,.021,.119,lx,ly);
+ring(rear,steel,.078,.126,.028,.132,lx,ly);
+jewel(rear,lx,ly,.134,.084);
+for(let i=0;i<3;i++){
+ let a=TAU*i/3;
+ tube(rear,bright,[.21,.55,1.05,1.55,1.88].map((v,j)=>new V(lx+cos(a+v)*(j===2?.054:.093),ly+sin(a+v)*(j===2?.054:.093),.173)),.007,12)
 }
-arc(rear,gun,.216,.253,.067,1.39,.021,.114,.002,-.411,.822);
-for(let i=0;i<9;i++)spoke(rear,silver,.15+i*.134,.219,.247,.008,.006,.128,0,-.411,.822);
-spoke(rear,steel,.785,.08,.331,.037,.018,.14,.003,-.411,.822);
+arc(rear,steel,.254,.357,2.69,3.8,.021,.123,.002,lx,ly);
+for(let i=0;i<11;i++)spoke(rear,black,2.78+i*.093,.279,i%5?.311:.34,.009,.006,.138,0,lx,ly);
+spoke(rear,steel,3.12,.136,.407,.047,.021,.15,.003,lx,ly);
+spoke(rear,gun,2.97,.141,.44,.052,.024,.14,.004,lx,ly);
+slot(rear,lx-.41,ly+.071,.155,.036);
+for(let [x,y] of [[.504,-.329],[.915,.117],[.671,.54]]){
+ ring(rear,relief,.07,.129,.031,.038,x,y);
+ jewel(rear,x,y,.051,.074)
+}
+poly(rear,satin,[[.441,.216],[.823,.25],[1.411,.054],[1.36,.457],[1.071,.73],[.64,.704],[.423,.497]],.041,.035,.008);
+slot(rear,1.203,.341,.061,.065);
+slot(rear,.56,.395,.061,.049);
+for(const [x,y] of [[1.376,-.471],[-.546,-1.362],[.322,1.411],[-1.459,-.055]])slot(rear,x,y,.018,.06);
 
 // Pitch radii set the axle distances. One continuous extruded tooth profile has discrete roots, flanks and tips.
 function gear(g,pitch,n,z,h,mat,spokes=5,escape=false){
@@ -1250,7 +1388,19 @@ ring(barrel,bright,.63,.658,.011,.139);disc(barrel,black,.591,.029,.044);
 disc(barrel,steel,.102,.191,.048);slot(barrel,0,0,.143,.081);
 for(let i=0;i<8;i++){let a=i*PI/4;disc(barrel,bronze,.019,.004,.137,...polar(.609,a),.001,14)}
 const spring=part('spring','Mainspring','Power supply','This long, flat spring stores energy from the rotor or crown. Its outer end bears against the barrel wall, feeding torque into the wheel train.','Stores winding energy',[...B,-.022],[-.31,.13,.28],[-.26,.18,.02]);
-spiral(spring,gold,.102,.56,alpine?12.5:8.25,.035,alpine?.011:.017);
+// Rolled rectangular ribbon with a slipping bridle, rather than a wire spring.
+const ribbon=new T.Shape(),turnCount=alpine?16:11;
+for(let j=0;j<2;j++)for(let i=0;i<=turnCount*32;i++){
+ const t=j?1-i/(turnCount*32):i/(turnCount*32),r=.117+.44*t+.012*j;
+ ribbon.lineTo(...polar(r,TAU*turnCount*t))
+}
+ribbon.closePath();shapeObj(spring,satin,ribbon,.057,.034,0);
+arc(spring,steel,.556,.575,0,2.46,.06,.034,.002);
+const lid=part('lid','Barrel cover','Power supply','A pressed metal cover seats on the rim of the barrel. Separating it exposes the rolled steel mainspring and slipping bridle.','Retains the spring',[...B,.045],[-.31,.13,.388],[.338,.038,0],.18);
+ring(lid,satin,.106,.585,.015,0,0,0,.003);
+wire(lid,steel,.538,.006,.008);
+ring(barrel,gun,.096,.123,.025,.153);
+
 ring(spring,brass,.09,.128,.064,.036);
 const center=part('center','Center wheel','Going train','The barrel turns this wheel once per hour. The cannon pinion carries the minute hand, and its teeth drive the third wheel.','One revolution per hour',[...C,.057],[0,0,.49],[.31,-.27,0]);
 const third=part('third','Third wheel','Going train','The third wheel reverses the direction of rotation. Its pinion takes power from the center wheel and its larger rim drives the fourth wheel.','Steps up the speed',[...D,-.066],[.19,.25,-.24],[.09,.36,0]);
@@ -1260,7 +1410,7 @@ const trains=[[center,rc,72,dist(B,C)-rb,24,-.166],[third,rd,75,dist(C,D)-rc,9,.
 for(const [g,r,n,pr,pn,pz] of trains){
  gear(g,r,n,0,.037,g===escape?bright:gold,g===escape?4:6,g===escape);
  gear(g,pr,pn,pz,.061,g===center?steel:satin,0);
- disc(g,steel,g===escape?.024:.043,.301,-g.position.z+.004);
+ disc(g,steel,g===escape?.021:.032,.375,-g.position.z-.008);
  ring(g,bright,.031,Math.min(.09,r*.22),.054,.018);
  shade(plate,g.position.x,g.position.y,.052,r*.88)
 }
@@ -1278,18 +1428,21 @@ block(pallet,ruby,.087,.052,.05,.215,.115,.001,.005).rotation.z=.195;
 block(pallet,ruby,.08,.056,.05,.3,-.204,.001,.005).rotation.z=.425;
 for(const [x,y] of [[.215,.115],[.3,-.204]])block(pallet,ruby,.045,.033,.135,x,y,-.057,.004);
 jewel(pallet,0,0,.021,.049);
-const balance=part('balance','Balance wheel','Regulation','The weighted rim oscillates through three complete cycles per second. Together with the hairspring, it determines the rate of the movement.','Oscillates at 3 Hz',[...L,.085],[-.3,-.39,.97],[.2,-.48,0]);
+const balance=part('balance','Balance wheel','Regulation','The weighted rim oscillates through three complete cycles per second. Together with the hairspring, it determines the rate of the movement.','Oscillates at 3 Hz',[...L,moon?.085:-.153],[-.3,-.39,.97],[.2,-.48,0]);
+const balanceSize=moon?.823:.93;
+balance.scale.set(balanceSize,balanceSize,1);addBalanceStaff();
+function addBalanceStaff(){
+ disc(balance,steel,.024,.36,moon?-.069:.112);
+ disc(balance,steel,.128,.019,moon?-.06:.077);
+ disc(balance,ruby,.022,.048,.058,.105,0,.005);
+}
 ring(balance,gold,.483,.568,.086,0,0,0,.013);ring(balance,bright,.531,.573,.021,.04);
 ring(balance,bronze,.492,.517,.023,.039);
 for(let i=0;i<4;i++)spoke(balance,bright,i*PI/2,.03,.501,.048,.034,-.02,.006);
 disc(balance,gold,.104,.11,.004);
-for(let i=0;i<16;i++){
- let a=i*PI/8;
- if(i%2===0)slot(balance,...polar(.529,a),.053,.031,a,bright);
- else disc(balance,bronze,.022,.008,.051,...polar(.534,a),.002,16)
-}
-const hair=part('hair','Hairspring','Regulation','The inner end turns with the balance staff while the outer end is fixed. The spiral breathes as it supplies the restoring torque for each swing.','Returns the balance to center',[...L,.163],[-.33,-.42,1.54],[-.25,.11,.01]);
-let hairCoil=spiral(hair,blued,.065,.431,10.25,0,.009);
+wire(balance,bright,.553,.007,-.042);wire(balance,bronze,.492,.006,-.04);
+const hair=part('hair','Hairspring','Regulation','The inner end turns with the balance staff while the outer end is fixed. The spiral breathes as it supplies the restoring torque for each swing.','Returns the balance to center',[...L,moon?.163:-.219],[-.33,-.42,1.54],[-.25,.11,.01]);
+hair.scale.set(balanceSize,balanceSize,1);let hairCoil=spiral(hair,blued,.065,.431,10.25,0,.009);
 let hairGeo=hairCoil.geometry,hairPos=hairGeo.attributes.position,hairOrigin=hairPos.array.slice();
 hairPos.setUsage(T.DynamicDrawUsage);hairGeo.boundingSphere=new T.Sphere(new V(),.5);
 disc(hair,gold,.071,.039,0);block(hair,steel,.09,.051,.041,0,.427,0,.008);
@@ -1302,39 +1455,129 @@ const bridgeShapes=[
 ];
 for(let pts of bridgeShapes){poly(bridge,satin,pts,.05,.002,.013);poly(bridge,dark,pts,.014,.035,.002)}
 const jewels=part('jewels','Ruby bearings','Bearings','Hard synthetic ruby cups support the tiny polished pivots. A drop of oil stays in each recess to reduce friction and wear.','Minimizes pivot friction',[0,0,.232],[0,0,1.65],[...L,.027]);
-for(let a of [D,F,E,L,B])jewel(jewels,...a,0,a===L?.1:.073);
+for(let a of [D,F,E,...(moon?[L]:[]),B])jewel(jewels,...a,0,a===L?.1:.073);
 const screws=part('screws','Bridge screws','Fasteners','Slotted steel screws clamp the bridges to the mainplate. The shoulders and locating pins maintain alignment during servicing.','Fastens the bridges',[0,0,.226],[0,0,2.04],[1.341,.052,.02]);
 for(let [x,y] of [[1.341,.052],[.532,.736],[1.179,-.68],[-.935,-1.103],[-1.343,.486]]){
  disc(screws,gun,.032,.117,-.06,x,y);slot(screws,x,y,0,.058)
 }
 yield;
 const wind=part('wind','Winding train','Winding system','Reduction wheels convert the rotor’s motion into slow, higher-torque turns at the barrel arbor. The ratchet retains the energy as the rotor reverses.','Transfers winding torque',[0,0,-.128],[0,.31,-.66],[.07,1.066,.031]);
-let ratchet=group(wind,-.256,1.026),reverser=group(wind,.31,1.083);
-gear(ratchet,.341,42,0,.042,brass,5);gear(reverser,.228,28,0,.038,gold,4);
-for(let o of [ratchet,reverser])slot(o,0,0,.032,.062);
+// The two teeth trains are mounted below the weight. The eccentric drives a
+// two-armed pawl. Rectify both strokes, independent of the sign of rotor travel.
+const live=o=>{o.userData.live=true;return o};
+const windingFace=group(wind);windingFace.rotation.x=PI;
+const ratchet=live(group(wind,...B,-.137)),reverser=live(group(wind,-.251,.804,-.138));
+const centerGap=dist(B,[-.251,.804]);
+const wheelR=centerGap*48/68;
+gear(ratchet,wheelR,48,0,.03,satin,0);
+ring(ratchet,steel,.154,wheelR-.05,.017,-.018);
+ring(ratchet,gun,.104,.153,.016,-.02);
+for(let k=0;k<3;k++)disc(ratchet,gun,.042,.015,-.027,...polar(.294,k*TAU/3));
+gear(reverser,centerGap-wheelR,20,0,.03,steel,0);
+gear(reverser,.343,42,-.037,.026,brass,0);
+ring(reverser,bronze,.083,.264,.014,-.056);
+const camDrive=live(group(wind,.196,.399,-.148));
+gear(camDrive,.30,36,0,.035,satin,4);
+disc(camDrive,steel,.074,.08,-.021,.055,0);
+for(const [x,y,z] of [[...B,.162],[-.251,-.804,.209],[.196,-.399,.196]])slot(windingFace,x,y,z,.072,.77);
+const click=part('click','Click and spring','Winding system','A spring holds the tip against the ratchet. The tooth can advance during winding and cannot roll back under barrel torque.','Retains the wind',[...B,-.292],[-.44,0,-.985],[-.299,.388,0]);
+arc(click,steel,.541,.569,1.13,3.39,.021,0,.003);
+poly(click,gun,[[-.548,-.112],[-.574,.013],[-.513,.069],[-.465,.018],[-.512,-.025]],.03,-.004);
+disc(click,silver,.044,.037,-.018,...polar(.555,1.14));
+const pawl=part('pawl','Magic Lever','Winding system','An eccentric moves two hooked arms. One pushes while the other pulls, winding the barrel in the same direction as the rotor swings both ways.','Rectifies rotor motion',[.196,.399,-.341],[.08,.12,-1.09],[-.148,.242,0]);
+const lever=live(group(pawl));
+ring(lever,satin,.069,.129,.031,0);
+poly(lever,steel,[[.056,.091],[-.014,.441],[-.163,.666],[-.181,.663],[-.155,.565],[-.122,.611],[-.058,.4],[.006,.083]],.023,0);
+poly(lever,satin,[[-.092,-.008],[-.431,.016],[-.672,.099],[-.688,.161],[-.614,.134],[-.632,.115],[-.396,.06],[-.081,.039]],.023,0);
+const autoBridge=part('autoBridge','Automatic train bridge','Structure','The plate carries the reduction wheels and the central weight bearing. Recesses leave space for the ratchet, pawl and balance.','Supports the automatic train',[0,0,-.352],[0,0,-2.27],[.707,.402,0]);
+const top=group(autoBridge);top.rotation.x=PI;
+const arch=alpine?1.312:1.213;
+const die=[[.043,.264],[.33,.093],[.572,-.124],[1.159,-.209],[1.438,-.43],[1.268,-.82],[.972,-1.142],[.572,-arch],[.184,-1.302],[-.091,-1.168],[-.176,-.954],[.143,-.834],[.343,-.509],[.19,-.245],[-.12,-.234],[-.352,-.029],[-.737,.072],[-.856,.279],[-.764,.387],[-.331,.352]];
+poly(top,rearDeck,die,.044,0,.008);
+ring(top,satin,.155,.328,.055,0);
+ring(top,gun,.112,.225,.061,0);
+ring(top,steel,.11,.182,.088,0);
+for(const [x,y,a] of [[1.196,-.552,1.22],[.383,-1.109,-.546],[-.611,.214,.42]]){
+ ring(top,relief,.078,.122,.022,.022,x,y);
+ slot(top,x,y,.029,.081,a);
+}
+for(const [x,y] of [[.417,-.304],[.824,-.628]]){
+ ring(top,steel,.073,.123,.019,.027,x,y);
+ jewel(top,x,y,.028,.068)
+}
+for(const [x,y,r] of [[.838,-.952,.048],[1.02,-.362,.042],[.31,-.681,.069],[-.422,.129,.034]]){
+ ring(top,steel,r,r+.014,.008,.027,x,y);disc(top,gun,r,.007,.028,x,y)
+}
+// An annular dial seat and a stepped movement holder join the works to the case.
+ring(holder,gun,edge-.083,edge+.012,.206,.139);
+ring(holder,steel,edge-.116,edge,.025,.226);
+if(!moon)ring(holder,satin,edge-.22,edge-.089,.032,.244);
+const keyless=part('keyless','Keyless works','Setting','The setting lever pivots as the crown moves out. Its yoke slides the clutch from winding to correction and hand setting.','Selects the crown function',[0,0,.101],[0,0,.54],polar(1.179,crownAngle).concat(0));
+keyless.rotation.z=crownAngle;
+byId.keyless.at.set(1.2,.12,.02);
+const setting=live(group(keyless));
+poly(setting,satin,[[.752,.133],[.947,.076],[1.14,.151],[1.25,.081],[1.395,.128],[1.379,.286],[1.018,.325],[.842,.243]],.032,.002);
+arc(setting,steel,.11,.156,.41,3.7,.03,.028,.003,1.066,.053);
+block(setting,gun,.188,.209,.058,1.106,.014,-.036,.011);
+slot(setting,1.264,.194,.024,.059);
+tube(setting,steel,[new V(.83,.236,.036),new V(.763,.11,.036),new V(.81,-.22,.036),new V(1.307,-.267,.036)],.014);
+const motionWorks=part('motionWorks','Motion works','Display','The cannon pinion drives a compound minute wheel. A second reduction turns the hour pipe once for every twelve turns of the minute arbor.','12 to 1 reduction',[0,0,.195],[0,0,1.378],[.316,.188,0]);
+const minuteDrive=live(group(motionWorks,.38,0,0)),hourDrive=live(group(motionWorks));
+gear(minuteDrive,.285,36,0,.014,brass,4);gear(minuteDrive,.076,10,.029,.015,steel,0);
+gear(hourDrive,.304,40,.029,.016,satin,5);
+ring(hourDrive,gold,.06,.109,.156,.095);
+// Match the pinion plane to the dial-side minute wheel after the calibre is seated.
+const pipe=live(group(motionWorks));
+gear(pipe,.095,12,0,.019,steel,0);
+ring(pipe,satin,.044,.065,.179,-.075);
+motionWorks.userData.pipe=pipe;
+let dayDrive=null;
+if(!moon){
+ const cal=part('calendarWorks',hasDay?'Calendar drive':gmt?'GMT calendar drive':'Date corrector','Calendar','A once-per-day wheel drives the calendar. A sprung jumper holds the ring between advances. '+(hasDay?'A second finger indexes the weekday disk.':gmt?'The 24-hour reduction also carries a second time indication.':'The date is independently correctable.'),'Advances at midnight',[0,0,.222],[0,0,1.56],[.62,.523,0]);
+ dayDrive=live(group(cal,.533,.39,0));
+ gear(dayDrive,.226,30,0,.022,steel,0);
+ block(dayDrive,brass,.27,.059,.018,.111,0,.023);
+ if(hasDay)gear(dayDrive,.136,14,.051,.017,brass,0);
+ slot(cal,.533,.39,.036,.047);
+ arc(cal,satin,.767,.801,.126,.721,.025,0,.002);
+ poly(cal,steel,[[.623,.47],[.793,.385],[.828,.346],[.783,.312],[.774,.361],[.614,.448]],.019,.021);
+ slot(cal,.775,.085,.016,.046);
+ if(gmt){
+  const driver=live(group(cal,-.462,0,0));
+  gear(driver,.158,20,.002,.016,steel,0);
+  gear(driver,.084,12,.048,.015,brass,0);
+  cal.userData.driver=driver
+ }
+}
+
 const rotor=part('rotor','Automatic rotor','Winding system','An off-center mass swings as the wrist moves. A central bearing transmits that motion through the reduction wheels to replenish the mainspring.','Converts motion into winding',[0,0,-.47],[0,0,-3.12],[0,-1.256,0]);
 // Stamped winding weight and its central ball race.
-arc(rotor,caseSteel,.993,1.58,PI+.057,TAU-.057,.098,0,.013);
-arc(rotor,steel,1.452,1.562,PI+.071,TAU-.071,.03,-.055,.006);
-arc(rotor,satin,1.01,1.436,PI+.071,TAU-.071,.024,-.056,.006);
+arc(rotor,moon?gold:caseSteel,.993,1.58,PI+.057,TAU-.057,.098,0,.013);
+arc(rotor,moon?bright:steel,1.452,1.562,PI+.071,TAU-.071,.03,-.055,.006);
+arc(rotor,moon?gold:rotorFinish,1.01,1.436,PI+.071,TAU-.071,.024,-.056,.006);
 for(const sign of [-1,1]){
  const outline=[[-.065,.026],[.072,.173],[.24,.149],[.384,.062],[1.354,-.113],[1.285,-.514],[.924,-.463],[.605,-.324],[.294,-.352],[.219,-.706],[.562,-1.047],[.335,-1.138],[-.014,-1.042],[-.01,-.245]];
- poly(rotor,satin,outline.map(([x,y])=>[sign*x,y]),.079,0,.009)
+ poly(rotor,moon?gold:rotorFinish,outline.map(([x,y])=>[sign*x,y]),.079,0,.009)
 }
 ring(rotor,steel,.102,.282,.119,0);
-ring(rotor,gun,.109,.235,.018,-.063);
+
+arc(rotor,steel,.983,1.007,PI+.067,TAU-.067,.012,-.069,.002);
+arc(rotor,silver,1.432,1.447,PI+.068,TAU-.068,.014,-.066,.002);
+ring(rotor,silver,.244,.271,.023,-.062);
+wire(rotor,silver,.226,.006,-.074);ring(rotor,gun,.109,.235,.018,-.063);
 for(let i=0;i<12;i++)disc(rotor,silver,.033,.026,-.075,...polar(.175,TAU*i/12),.009,20);
 const hub=group(rotor);
 hub.rotation.y=PI;
-slot(hub,0,0,.07,.105);
-printed(hub,.472,.085,0,-.867,.059,(ctx,w,h)=>brandMark(ctx,'signature',0,0,w,h,'#191d22'),512);
+slot(hub,0,0,.071,.103);
+wire(hub,silver,.094,.004,.092,0,0,48);
+printed(hub,.388,.073,0,-.851,.059,(ctx,w,h)=>brandMark(ctx,'signature',0,0,w,h,'#191d22'),512);
 printed(hub,2.88,1.402,0,-.703,.076,(ctx,w)=>{
  ctx.translate(w/2,0);
  ctx.textAlign='center';
  ctx.textBaseline='middle';
- ctx.fillStyle='#272c32';
+ ctx.fillStyle='#282923';
  ctx.font='bold '+.026*w+'px Arial';
- const line='SEIKO TIME CORP.    '+spec.cal+'    TWENTY-FOUR JEWELS';
+ const line='TWENTY-FOUR JEWELS    '+spec.cal+(moon||gmt?'A':'')+'    SEIKO TIME CORP.';
  for(let index=0;index<line.length;index++){
   ctx.save();
   ctx.rotate(((line.length-1)/2-index)*.056);
@@ -1343,9 +1586,15 @@ printed(hub,2.88,1.402,0,-.703,.076,(ctx,w)=>{
  }
 },1536);
 const movementMount=group(watch);
-movementMount.rotation.z=moon?-Math.atan(2):PI;
+movementMount.rotation.z=moon?-Math.atan(2):leather?PI+.424:turtle?PI-.10:PI;
+const depthScale=mm(spec.height)/.814;
+movementMount.scale.set(unit,unit,depthScale);
+movementMount.add(autoBridge,pawl,click,rotor,lid);
+rotor.position.z=byId.rotor.base.z=-.448;
+
+
 movementMount.add(plate,barrel,spring,center,third,fourth,escape,pallet,balance,hair,bridge,jewels,screws,wind);
-return {center,third,fourth,escape,barrel,spring,balance,pallet,hairPos,hairOrigin,c0,d0,f0,e0,ratchet,rotor,reverser,hairCoil,movementMount}
+return {center,third,fourth,escape,barrel,spring,balance,pallet,hairPos,hairOrigin,c0,d0,f0,e0,ratchet,rotor,reverser,hairCoil,movementMount,camDrive,lever,setting,minuteDrive,hourDrive,dayDrive}
 }
 const drive=preview&&!moon?{}:(yield* machinery());
 const {hairCoil,ratchet,reverser,movementMount}=drive;
@@ -1390,6 +1639,10 @@ function calendarWheel(id,description,inner,outer,level,travel,labels,centerRadi
 const weekdays=['MON','TUE','WED','THU','FRI','SAT','SUN'];
 const weekDisk=hasDay?calendarWheel('day','A seven-day display moves under the left side of the aperture. Use the first crown position for quick correction.',.28,.911,.291,1.79,weekdays,.72,.179,.831):null;
 const dateRing=moon?null:calendarWheel('date','A ring carries 31 dates. The calendar advances at midnight and needs correction after shorter months.',.911,1.345,.291,2.015,Array.from({length:31},(_,i)=>String(i+1)),1.079,.195,1.29);
+if(dateRing&&!preview){
+ for(let i=0;i<31;i++)spoke(dateRing,steel,TAU*(i+.5)/31,.876,.928,.058,.015,-.012,.002);
+ if(weekDisk)for(let i=0;i<14;i++)spoke(weekDisk,steel,TAU*i/14,.246,.308,.063,.019,-.016,.002)
+}
 const calendar={day:0,date:5,dayStep:0,dateStep:5};
 if(dateRing)dateRing.rotation.z=calendar.date*TAU/31;
 const dial=part('dial',spec.dial+' dial','Display',spec.text,moon?'Open balance aperture':hasDay?'Day and date display':'Date aperture',[0,0,.331],[0,0,2.23],[.788,.571,.012],.014);
@@ -1634,11 +1887,14 @@ if(leather){
  }
  if(alpine)chapterRing.scale.set(1,1,1)
 }
-if(moon){
- const radius=.836*faceScale;
- if(movementMount)movementMount.scale.setScalar((radius-.161)/Math.hypot(.411,.822))
+// Articulate each half about its spring bar. Only parts sharing a rigid transform are batched.
+for(const wing of wings){
+ const {half,pivot,sign}=wing;
+ const hinge=group(bracelet,0,sign*pivot.y,pivot.z);
+ hinge.add(half);half.position.set(0,-sign*pivot.y,-pivot.z);
+ wing.hinge=hinge;
 }
-watch.scale.setScalar(spec.diameter/42.5);
+watch.scale.setScalar(caseScale);
 watch.updateMatrixWorld(true);
 yield;
 // Batch geometry that shares a rigid transform and material. Indexed vertices keep tooth and lathe normals sharp.
@@ -1674,22 +1930,42 @@ function batch(parent){
  }
 }
 for(let p of components){
+ if(p.g===bracelet){
+  for(const {half} of wings){
+   half.updateWorldMatrix(true,true);
+   const pieces=[];
+   half.traverse(o=>{if(o.isMesh)pieces.push(o)});
+   for(const o of pieces){
+    const item=links.find(t=>t.link===o.parent);
+    if(item)o.userData.delta=[0,item.y*.11+.16,item.z*.09-item.i*.022];
+    half.attach(o)
+   }
+   batch(half)
+  }
+  continue
+ }
  let fixed=[];p.g.updateMatrixWorld(true);
  p.g.traverse(o=>{
   if(!o.isMesh||o.parent===p.g||o===hairCoil)return;
-  if(p.g===bracelet){
-   const item=links.find(({link})=>link===o.parent);
-   if(item){
-    const sign=item.link.parent.rotation.z===0?1:-1;
-    o.userData.delta=[0,sign*(item.y*.11+.16),item.z*.09-item.i*.022]
-   }
-  }
-  if(o.parent===ratchet||o.parent===reverser)return;
+  if(o.parent.userData.live||o.parent===ratchet||o.parent===reverser)return;
   fixed.push(o)
  });
  fixed.forEach(o=>p.g.attach(o));batch(p.g)
 }
 if(ratchet){batch(ratchet);batch(reverser)}
+// Scale case depth independently, leaving the bracelet and its closure aligned.
+const depthFactor=spec.thickness/((moon?7.01:6.45)+(turtle?7.19:6.79))/caseScale;
+for(const p of components){
+ if(p.g.parent!==watch||['clasp','strap','crown','aux','stem'].includes(p.id))continue;
+ p.g.scale.z*=depthFactor;p.base.z*=depthFactor;p.g.position.z=p.base.z
+}
+if(movementMount){
+ movementMount.position.z=-.505*depthFactor+.545*movementMount.scale.z;
+ for(const p of components)if(p.g.parent===movementMount){
+  p.travel.z*=depthFactor/movementMount.scale.z;
+  p.travel.x/=unit;p.travel.y/=unit
+ }
+}
 yield;
 const materials=new Map();
 watch.updateMatrixWorld(true);
@@ -1713,12 +1989,12 @@ for(let p of components){
    const base=m.clone(),hi=m.clone();
    if(p.g===bracelet)base.vertexColors=hi.vertexColors=true;
    if(m.isMeshStandardMaterial&&!m.transparent)base.onBeforeCompile=hi.onBeforeCompile=interiorLight;
-   if(hi.emissive){hi.emissive.set(0xe45a35);hi.emissiveIntensity=.205}
+   if(hi.emissive){hi.emissive.set(0xffd08c);hi.emissiveIntensity=p.id==='back'||p.id==='window'?.041:.128}
    else if(hi.color)hi.color.set(0xffb590);
    materials.set(key,{p,original:m,base,hi,opacity:m.opacity,transparent:m.transparent,depthWrite:m.depthWrite})
   }
   o.userData.finish=materials.get(key);p.meshes.push(o);
-  if(m!==shadowMat&&!m.transparent)pickables.push(o);
+  if(m!==shadowMat&&(!m.transparent||o.userData.optic))pickables.push(o);
   o.material=o.userData.finish.base;
   o.castShadow=!m.transparent&&p.g!==bracelet;
   o.receiveShadow=!m.transparent&&p.g!==bracelet
@@ -1760,7 +2036,7 @@ for(const item of materials.values()){
  }
 }
 
- const order='glass bezel compass aux indices dial chapter hours minutes seconds gmt transfer day date crown stem case strap clasp barrel spring center third fourth escape pallet balance hair jewels screws bridge plate wind rotor back'.split(' ').map(id=>byId[id]).filter(Boolean);
+ const order='glass bezel compass aux indices dial chapter hours minutes seconds gmt transfer day date crown stem case strap clasp barrel spring lid center third fourth escape pallet balance hair jewels screws bridge plate wind autoBridge pawl click keyless motionWorks calendarWorks holder rotor back window'.split(' ').map(id=>byId[id]).filter(Boolean);
  function dispose(){
   watch.removeFromParent();
   watch.traverse(o=>o.geometry?.dispose());
@@ -1770,7 +2046,7 @@ for(const item of materials.values()){
   for(const map of textures)map.dispose();
   halo.dispose()
  }
- return {index,spec,watch,components,byId,pickables,materials,order,glass,sheen,dome,glowPatches,nightMaterials,calendar,weekDisk,dateRing,bezel,hours,minutes,seconds,crown,knob,dispose,...drive}
+ return {index,spec,watch,wings,components,byId,pickables,materials,order,glass,sheen,dome,glowPatches,nightMaterials,calendar,weekDisk,dateRing,bezel,hours,minutes,seconds,crown,knob,dispose,...drive}
 }
 let spec,watch,components,byId,pickables,materials,order,glass,sheen,dome,glowPatches,nightMaterials,calendar,weekDisk,dateRing,bezel,hours,minutes,seconds,crown,knob,center,third,fourth,escape,barrel,spring,balance,pallet,hairPos,hairOrigin,c0,d0,f0,e0,ratchet,rotor,reverser,hairCoil,movementMount;
 let inLab=false,current=0,selected=0,storyFocus=null,active=null,swap=null;
@@ -1796,7 +2072,7 @@ function activate(model){
  renderer.shadowMap.needsUpdate=true
 }
 function clearSettings(){
- gmtTarget=gmtOffset=-5;compassTarget=bezelTarget=turns=windAngle=0;unscrewed=false;
+ gmtTarget=gmtOffset=-5;compassTarget=bezelTarget=turns=windAngle=0;unscrewed=false;stemStop=timeTrim=0;
  crown.position.copy(byId.crown.base);knob.rotation.x=0;bezel.rotation.z=0;
  if(byId.compass)byId.compass.g.rotation.z=0;
  if(byId.aux)byId.aux.g.rotation.x=0;
@@ -1805,6 +2081,9 @@ function clearSettings(){
 const initialHash=()=>catalogue.findIndex(m=>m.ref.toLowerCase()===location.hash.slice(1).split('-').pop().toLowerCase());
 selected=Math.max(0,initialHash());
 activate(complete(construct(selected)));
+const inspectCut=new Set(['escape','pallet','center','third','fourth','barrel','spring','lid','bridge','jewels','screws']);
+const exposed=new Set([...inspectCut,'balance','hair']);
+const veils=new Set(['plate','bridge','transfer','calendarWorks','motionWorks','keyless','hours','minutes','seconds','gmt','lid','screws']);
 let picked=null,hover=null,xlevel=0,spread=0,lastX=-1,lastSpread=-1,dirty=true;
 function finishes(){
  if(!dirty&&lastX===xlevel&&lastSpread===spread)return;
@@ -1812,7 +2091,27 @@ function finishes(){
  for(let {p,base,hi,opacity,transparent,depthWrite} of materials.values()){
   let visibleShell=lerp(p.fade,1,smooth(spread*1.2));
   let fade=lerp(1,visibleShell,xlevel);
-   if(picked&&p!==picked&&p.fade<1&&picked.fade>=1)fade*=.14;
+   const assembled=1-smooth(spread*3);
+   // A section through the going train must also cut the dial-side bearing plate and motion works.
+   const cutting=picked&&inspectCut.has(picked.id);
+   const focus=cutting?picked:storyFocus;
+   const xray=focus&&inspectCut.has(focus.id)?1:xlevel;
+   if(xray&&p!==focus&&p!==picked){
+    if(veils.has(p.id))fade*=1-.954*xray*assembled;
+    if(cutting&&!exposed.has(p.id))fade*=1-.95*assembled;
+    if(cutting&&picked.id==='escape'&&['balance','hair','center','third','fourth','barrel','spring'].includes(p.id))fade*=1-.925*assembled
+   }
+   if(picked&&['keyless','calendarWorks','motionWorks','transfer','stem'].includes(picked.id)&&p!==picked&&spread<.08&&
+     ['dial','chapter','indices','hours','minutes','seconds','gmt','glass','day','date','case'].includes(p.id))fade*=.038;
+   if(picked&&p!==picked&&p.fade<1&&picked.fade>=1&&!rearIds.has(picked.id)&&spread<.085&&p.id!=='back'&&p.id!=='window')fade*=.105;
+   if(picked&&p!==picked&&spread<.08&&rearIds.has(picked.id)){
+    if(p.id==='rotor'&&!['back','window','clasp'].includes(picked.id))fade*=.055;
+    if(['wind','pawl','click'].includes(picked.id)&&p.id==='autoBridge')fade*=.12;
+    // A solid caseback stays opaque. Use the explicit Remove or X-Ray controls for the diver.
+   }
+   if(picked&&(p.id==='back'||p.id==='window')&&['back','window'].includes(picked.id))fade=1;
+   if(picked&&spread<.065&&picked.id==='spring'&&p.id==='lid')fade*=.06;
+   if(picked&&spread<.065&&['balance','hair'].includes(picked.id)&&p.id==='plate'&&current===5)fade*=.52;
    if(storyFocus&&p!==storyFocus){
     if(['strap','clasp','case','back','crown','aux','stem','bezel'].includes(p.id))fade*=.012;
     else if(p.fade<1)fade*=.037;
@@ -1826,7 +2125,7 @@ function finishes(){
   for(let m of [base,hi]){
    let transparentNow=transparent||fade<.999;
    m.opacity=opacity*fade;
-   if(p.g===glass&&m.isShaderMaterial)m.uniforms.glare.value=(motion.night?0:fade)*(m===hi?2.6:1);
+   if((p.g===glass||p.id==='window')&&m.isShaderMaterial)m.uniforms.glare.value=(motion.night?0:fade)*(m===hi?2.6:1);
    if(m===hi&&p.fade<1)m.opacity=Math.max(m.opacity,opacity*.62);
    if(m.transparent!==transparentNow){m.transparent=transparentNow;m.needsUpdate=true}
    m.depthWrite=depthWrite&&fade>.99
@@ -1834,7 +2133,7 @@ function finishes(){
  }
  for(let p of components)for(let o of p.meshes){
   const {base,hi,original}=o.userData.finish,hot=p===hover||p===picked||p===storyFocus;
-   if(!motion.night&&base.color&&original.color)base.color.copy(original.color).multiplyScalar(picked&&p!==picked?.57:1);
+   if(!motion.night&&base.color&&original.color)base.color.copy(original.color).multiplyScalar(picked&&p!==picked&&!rearIds.has(picked.id)?.8:1);
   if(o===sheen){o.visible=!motion.blue&&!motion.night;o.material=hot?hi:base;continue}
   o.visible=motion.blue?(!o.userData.finish.transparent&&(!xlevel||p.fade>.35||spread>.4||hot)):base.opacity>.0001;
   o.material=motion.blue?(hot?lineHot:lineMat):(hot?hi:base)
@@ -1882,15 +2181,21 @@ function partControls(p){
  const report=document.createElement('output');
  function status(){
   if(p.id==='day'||p.id==='date'){
-   const offset=Math.floor((elapsed+36522)/86400);
+   const offset=Math.floor((elapsed+timeTrim+36522)/86400);
    const weekday=['MON','TUE','WED','THU','FRI','SAT','SUN'][(calendar.day+offset)%7];
    report.value=(weekDisk?weekday+' ':'')+((calendar.date+offset)%31+1)
   }
   if(p.id==='gmt')report.value='Local time '+(gmtTarget>=0?'+':'−')+Math.abs(gmtTarget)+' h';
   if(['compass','aux'].includes(p.id))report.value='Ring rotation '+((Math.round(-compassTarget*360/TAU)%360+360)%360)+'°';
-  if(p.id==='crown'&&(current===3||current===4))report.value=unscrewed?'Crown released':'Crown secured'
+  if(p.id==='crown')report.value=stemStop===2?'Setting time · '+pad(Math.floor((36522+elapsed+timeTrim)/3600)%24)+':'+pad(Math.floor((36522+elapsed+timeTrim)/60)%60)+' · seconds stopped':stemStop===1?'Calendar correction':locked&&!unscrewed?'Crown secured':'Manual winding'
  }
  const adjustZone=hours=>{gmtTarget=clamp(gmtTarget+hours,-12,14);status()};
+ if((['back','window','rotor','holder'].includes(p.id)||current===3&&rearIds.has(p.id)&&p.id!=='clasp')&&spread<.001){
+  action(openBack?'Refit caseback':'Remove caseback',toggleBack);
+  if(p.id==='back'&&byId.window&&!openBack)action('Inspect crystal',()=>inspect(byId.window));
+  if(current!==3||openBack)action('Movement',()=>preset('macro'));
+  if(openBack)action('View cover',()=>inspect(byId.back))
+ }
  if(p.id==='gmt'){
   action('−1 hour',()=>adjustZone(-1));action('+1 hour',()=>adjustZone(1))
  }
@@ -1901,10 +2206,18 @@ function partControls(p){
  }
  const locked=current===3||current===4;
  if(p.id==='crown'){
-  if(locked)action(unscrewed?'Secure crown':'Unscrew crown',()=>{unscrewed=!unscrewed;partControls(p)});
-  if(!locked||unscrewed)action('Wind',()=>{turns+=TAU;ratchet.rotation.z+=.42;setMode('sim',true)})
+  if(locked&&stemStop===0)action(unscrewed?'Secure crown':'Unscrew crown',()=>{unscrewed=!unscrewed;partControls(p)});
+  if(!locked||unscrewed){
+   if(!stemStop)action('Wind',()=>{turns+=TAU;setMode('sim',true)});
+   if(stemStop!==2)action(!stemStop&&dateRing?'Pull · calendar':'Pull · set time',()=>{stemStop=!stemStop&&dateRing?1:2;partControls(p)});
+   if(stemStop)action('Push in',()=>{stemStop=0;partControls(p)});
+   if(stemStop===2)for(const n of [-5,5,60])action((n>0?'+':'')+n+' min',()=>{
+    timeTrim=Math.max(-36522,timeTrim+60*n);turns+=n/60*TAU;tick(0);status()
+   });
+   if(stemStop===1&&current===2)action('GMT +1 h',()=>adjustZone(1))
+  }
  }
- if(p.id==='day'||p.id==='date'||p.id==='crown'&&(!locked||unscrewed)){
+ if(p.id==='day'||p.id==='date'||p.id==='crown'&&stemStop===1){
   if(weekDisk)action('Advance day',()=>{calendar.day++;status()});
   if(dateRing)action('Advance date',()=>{calendar.date++;status()})
  }
@@ -1926,13 +2239,16 @@ function settle(current,target,dt){
 function adjustWatch(dt){
  calendar.dayStep=settle(calendar.dayStep,calendar.day,dt);
  calendar.dateStep=settle(calendar.dateStep,calendar.date,dt);
- const dayOffset=Math.floor((elapsed+10*3600+8*60+42)/86400);
- if(weekDisk)weekDisk.rotation.z=(calendar.dayStep+dayOffset)*TAU/7;
- if(dateRing)dateRing.rotation.z=(calendar.dateStep+dayOffset)*TAU/31;
+ const dayOffset=Math.floor((elapsed+timeTrim+10*3600+8*60+42)/86400);
+ const phase=(elapsed+timeTrim+36522)%86400;
+ const dateIndex=dayOffset+smooth(clamp((phase-85740)/660));
+ const dayIndex=dayOffset-(dayOffset>0?1-smooth(clamp(phase/2100)):0);
+ if(weekDisk)weekDisk.rotation.z=(calendar.dayStep+dayIndex)*TAU/7;
+ if(dateRing)dateRing.rotation.z=(calendar.dateStep+dateIndex)*TAU/31;
  bezel.rotation.z=settle(bezel.rotation.z,bezelTarget,dt);
  gmtOffset=settle(gmtOffset,gmtTarget,dt);
  if(byId.gmt){
-  byId.gmt.g.rotation.z=-TAU*((10*3600+8*60+42+elapsed)/86400+gmtOffset/24);
+  byId.gmt.g.rotation.z=-TAU*((10*3600+8*60+42+elapsed+timeTrim)/86400+gmtOffset/24);
   byId.transfer.g.rotation.z=byId.gmt.g.rotation.z
  }
  if(byId.compass){
@@ -1943,14 +2259,52 @@ function adjustWatch(dt){
  windAngle=settle(windAngle,turns-(unscrewed?TAU*1.75:0),dt);
  knob.rotation.x=windAngle;
  const base=byId.crown.base;
- const distance=settle(crown.userData.out||0,unscrewed?.222:0,dt);
+ const distance=settle(crown.userData.out||0,(unscrewed?.19:0)+stemStop*.083,dt);
+ byId.stem.g.position.copy(byId.stem.base).addScaledVector(byId.stem.travel,spread);
+ byId.stem.g.position.x+=distance*cos(crown.rotation.z);
+ byId.stem.g.position.y+=distance*sin(crown.rotation.z)
  crown.userData.out=distance;
  crown.position.copy(base).addScaledVector(byId.crown.travel,spread);
  crown.position.x+=distance*cos(crown.rotation.z);
  crown.position.y+=distance*sin(crown.rotation.z)
 }
-let elapsed=0,rate=1,rotorAngle=0;
+let elapsed=0,rate=1,rotorAngle=0,rotorVelocity=0,lastRoll=0,previousWind=0;
+let stemStop=0,timeTrim=0;
+
+function winding(dt){
+ // Pendulum in the movement's own plane. A wrist turn accelerates the eccentric mass.
+ // Project gravity onto the local winding plane. Edge-on tilts reduce the torque.
+ const parentAngle=movementMount.rotation.z+watch.rotation.z;
+ const gravity=inLab?Math.sqrt(Math.max(0,1-camera.position.clone().sub(controls.target).normalize().y**2)):1;
+ const roll=inLab?Math.atan2(camera.position.x-controls.target.x,camera.position.z-controls.target.z):watch.rotation.z;
+ if(!dt){lastRoll=roll;rotorVelocity=0;previousWind=windAngle}
+ const change=Math.atan2(sin(roll-lastRoll),cos(roll-lastRoll));
+ lastRoll=roll;
+ rotorVelocity-=clamp(change,-.47,.47)*2.5;
+ let travel=0,remaining=dt;
+ while(remaining>0){
+  const h=Math.min(remaining,1/120);remaining-=h;
+  const torque=-29*gravity*sin(rotorAngle+parentAngle);
+  rotorVelocity=clamp((rotorVelocity+torque*h)*Math.exp(-h*2.58),-12,12);
+  rotorAngle+=rotorVelocity*h;travel+=Math.abs(rotorVelocity*h)
+ }
+ rotor.rotation.z=rotorAngle;
+ active.camDrive.rotation.z=-rotorAngle*1.75;
+ active.lever.position.set(.043*cos(active.camDrive.rotation.z),.043*sin(active.camDrive.rotation.z),0);
+ active.lever.rotation.z=.083*sin(active.camDrive.rotation.z);
+ ratchet.rotation.z+=travel*.088+(stemStop===0?Math.abs(windAngle-previousWind)*.094:0);
+ previousWind=windAngle;
+ reverser.rotation.z=-ratchet.rotation.z*2.4;
+ byId.motionWorks.g.userData.pipe.rotation.z=minutes.rotation.z;
+ active.minuteDrive.rotation.z=-(minutes.rotation.z/3)+PI/36;
+ active.hourDrive.rotation.z=hours.rotation.z;
+ if(active.dayDrive)active.dayDrive.rotation.z=hours.rotation.z*.5;
+ if(byId.calendarWorks?.g.userData.driver)byId.calendarWorks.g.userData.driver.rotation.z=-hours.rotation.z*2;
+ active.setting.position.x=stemStop*.052
+}
 function tick(dt){
+ const windingTime=dt;
+ if(stemStop===2)dt=0;
  elapsed+=dt;
  let pulse=elapsed*6,step=(Math.floor(pulse)+smooth((pulse%1-.41)/.31))/6;
  let theta=TAU*step/3600;
@@ -1961,6 +2315,7 @@ function tick(dt){
  const swing=-cos(phase-PI*.052);
  balance.rotation.z=swing*4.22;
  pallet.rotation.z=-.116*Math.tanh(6*swing);
+ if(byId.click)byId.click.g.rotation.z=.013*Math.sin(48*ratchet.rotation.z);
  // The outer stud stays fixed while the inner collet follows the moving staff.
  for(let i=0,j=0;i<hairPos.count;i++,j+=3){
   let f=Math.floor(i/7)/(hairPos.count/7-1),a=balance.rotation.z*(1-f),k=1-.054*swing*sin(PI*f);
@@ -1968,20 +2323,22 @@ function tick(dt){
   hairPos.setXY(i,(x*cos(a)-y*sin(a))*k,(x*sin(a)+y*cos(a))*k)
  }
  hairPos.needsUpdate=true;
- const base=10*3600+8*60+42;
+ const base=10*3600+8*60+42+timeTrim;
  hours.rotation.z=-TAU*(base+step)/43200;
  minutes.rotation.z=-TAU*(base+step)/3600;
- seconds.rotation.z=-TAU*(base+step)/60;
+ seconds.rotation.z=-TAU*(36522+step)/60;
  if(byId.gmt){byId.gmt.g.rotation.z=-TAU*((base+step)/86400+gmtOffset/24);byId.transfer.g.rotation.z=byId.gmt.g.rotation.z}
-  let r=sin(elapsed*.87)*.81+sin(elapsed*1.36)*.25;
- ratchet.rotation.z+=Math.abs(r-rotorAngle)*.24;reverser.rotation.z=-ratchet.rotation.z*1.5;rotor.rotation.z=rotorAngle=r
+ winding(windingTime);
 }
 tick(0);
 // The offline controller implements the same single-pointer orbit and pinch gestures without a network.
 function localOrbit(){
  const fingers=new Map();
  let previous=0;
- function zoom(s){camera.position.setLength(clamp(camera.position.length()*s,controls.minDistance,controls.maxDistance))}
+ function zoom(s){
+  const relative=camera.position.clone().sub(controls.target);
+  camera.position.copy(controls.target).add(relative.setLength(clamp(relative.length()*s,controls.minDistance,controls.maxDistance)))
+ }
  function gap(){let a=[...fingers.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}
  canvas.addEventListener('pointerdown',e=>{
   if(!inLab)return;canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2)previous=gap()
@@ -1991,8 +2348,8 @@ function localOrbit(){
   let p=fingers.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(fingers.size===2){let d=gap();if(previous&&d)zoom(previous/d);previous=d}
   else if(fingers.size===1){
-   let s=new T.Spherical().setFromVector3(camera.position);
-   s.theta-=dx*3.8/innerHeight;s.phi=clamp(s.phi-dy*3.8/innerHeight,.015,PI-.015);camera.position.setFromSpherical(s)
+   let s=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+   s.theta-=dx*3.8/innerHeight;s.phi=clamp(s.phi-dy*3.8/innerHeight,.015,PI-.015);camera.position.setFromSpherical(s).add(controls.target)
   }
  });
  for(let ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,e=>fingers.delete(e.pointerId));
@@ -2013,14 +2370,24 @@ function size(){
  home=2.108*H/diam/Math.tan(camera.fov*PI/360)+.35;
  shift=narrow?-.014:.082;up=narrow?.5-(floor+Math.min(.081*H,90))*.5/H:.052;
  camera.aspect=W/H;framing(0);
- if(inLab&&old&&!motion.auto)camera.position.multiplyScalar(wideDistance(spread)/old);
+ if(inLab&&old&&!motion.auto){
+  const ratio=wideDistance(spread)/old;
+  camera.position.sub(controls.target).multiplyScalar(ratio).add(controls.target);
+  if(initialPose)initialPose.camera.sub(initialPose.target).multiplyScalar(ratio).add(initialPose.target)
+ }
  if(tagSlots.length)makeTags();
  updateLength()
 }
 function framing(f){
  const approach=smooth((.93-camera.position.length()/home)/.13);
  const horiz=shift*(1-smooth(f*2))*(1-approach),vert=up-(narrow?.028:0)*smooth(f);
- camera.setViewOffset(W,H,-W*horiz,H*vert,W,H)
+ const panel=inLab&&picked?$('#info').getBoundingClientRect():null;
+ const sheet=panel&&panel.width>.72*W;
+ const px=panel&&!sheet?clamp((panel.right+12)/W*.5,0,.255):0;
+ const py=panel&&sheet?clamp((H-panel.top-54)/(2*H),.05,.315):0;
+ const dx=panel?px:viewMode?0:horiz;
+ const dy=panel?(sheet?py:.025):viewMode?.027:vert;
+ camera.setViewOffset(W,H,-W*dx,H*dy,W,H)
 }
 function position(a,e,d){camera.position.set(d*cos(e)*sin(a),d*sin(e),d*cos(e)*cos(a));camera.lookAt(0,0,0)}
 // Continuous orbit and dolly. Time intervals leave each change of state visible before the next.
@@ -2057,6 +2424,7 @@ function setMode(key,b){
 function setAuto(value,blend=true){
  labBlend=0;
  if(value){
+  openBack=false;viewMode='';toggleViews(false);
   if(blend)transition={pos:camera.position.clone(),f:spread,x:xlevel,t:0};
   else transition=null;
   animation=xmove=cameraMove=null;chapter=lastPage=-1;
@@ -2100,6 +2468,7 @@ function runShow(dt=0){
  position(a,e,d);separate(f);xlevel=x;readout();distanceUI()
 }
 function changeSpread(to,direct=false){
+ openBack=false;viewMode='';
   if(picked){
    initialPose=focusMove=null;
    controls.target.set(0,0,0);
@@ -2163,7 +2532,7 @@ function toggle(key){
   initialPose=null;focusMove=null;controls.target.set(0,0,0)
  }
  if(key==='reset'){
-  clearSettings();setNight(false);bezelTarget=bezel.rotation.z=0;
+  openBack=false;viewMode='';toggleViews(false);clearSettings();setNight(false);bezelTarget=bezel.rotation.z=0;
   Object.assign(calendar,{day:0,dayStep:0,date:5,dateStep:5});
   closePanel();setHover(null);for(let s of ['slow','blue','labels','sim','xray','explode'])setMode(s,false);
   animation={from:spread,to:0,t:0};cameraTo(.405,-.253,home,1.45);xmove={from:xlevel,to:0,t:0};
@@ -2289,32 +2658,140 @@ function layoutTags(){
 function pageBy(dir){manual();tagPage+=dir;makeTags()}
 $('#backpage').onclick=()=>pageBy(-1);$('#nextpage').onclick=()=>pageBy(1);
 let returnLabels=false;
+const rearIds=new Set(['back','window','clasp','rotor','autoBridge','plate','wind','click','pawl','holder','balance','hair']);
+let openBack=false,liftBack=0,openBand=0,viewMode='';
+const hingeAxis=new V(1,0,0),tmpClasp=new V();
+function casePose(dt){
+ const open=openBack?1:0;
+ const old=liftBack;
+ liftBack=reduced?open:liftBack+clamp(open-liftBack,-dt*.63,dt*.63);
+ if(old!==liftBack)dirty=true;
+ const turn=smooth(clamp(liftBack/.55)),lift=smooth(clamp((liftBack-.41)/.59));
+ 
+ for(const id of ['back','window']){
+  const p=byId[id];if(!p)continue;
+  p.g.position.copy(p.base).addScaledVector(p.travel,spread);
+  // The rear observer looks along +Z. Counter-clockwise from that side is negative here.
+  p.g.rotation.z=-turn*TAU*2.5;
+  p.g.position.z-=turn*.16+lift*1.72;
+  p.g.position.x+=lift*4.12
+ }
+ // Open the two strap halves before the line of sight crosses the case.
+ const eye=camera.position.clone().sub(controls.target).normalize();
+ const rear=smooth((.21-eye.z)/.57);
+ const want=picked?.id==='clasp'?0:Math.max(rear,smooth(spread*4),liftBack);
+ const was=openBand;openBand=reduced?want:Math.max(rear>.84&&want>0?.9:0,settle(openBand,want,dt));
+ if(was!==openBand)dirty=true;
+ const angle=openBand*1.27;
+ for(const {sign,hinge} of active.wings)hinge.rotation.x=sign*angle;
+ const c=byId.clasp,arm=active.wings.find(x=>x.sign===1);
+ tmpClasp.copy(c.base).sub(arm.pivot).applyAxisAngle(hingeAxis,angle).add(arm.pivot);
+ c.g.position.copy(tmpClasp).addScaledVector(c.travel,spread);c.g.rotation.x=angle;
+ if(old!==liftBack||was!==openBand)renderer.shadowMap.needsUpdate=true
+}
+function resetCase(){
+ openBack=false;liftBack=openBand=0;viewMode='';
+ if(active){
+  for(const {hinge} of active.wings)hinge.rotation.x=0;
+  for(const k of ['back','window','clasp'])if(byId[k]){
+   const p=byId[k];p.g.rotation.set(0,0,0);p.g.position.copy(p.base).addScaledVector(p.travel,spread)
+  }
+ }
+ $('#views').hidden=true;$('#viewBtn').setAttribute('aria-expanded','false')
+}
+function toggleBack(){
+ if(spread>.001||animation)return;
+ manual(true);openBack=!openBack;
+ if(picked){partControls(picked);$('#info').scrollTop=0}
+ $('#remove').textContent=openBack?'Refit caseback':'Remove caseback';
+ viewMode='service';
+ const base=watch.localToWorld(new V(0,0,-.53));
+ aimAt(base.clone().add(new V(.15,-.08,-.99).normalize().multiplyScalar(home*.91)),base);
+ dirty=true
+}
+function preset(id){
+ manual(true);labBlend=0;adjustments(false);toggleViews(false);
+ if(picked){returnLabels=false;initialPose=null;closePanel()}
+ setMode('labels',false);
+ if(id==='remove'){
+  if(motion.xray)toggle('xray');if(motion.blue)setMode('blue',false);
+  toggleBack();return
+ }
+ if((id==='rear'||id==='front'||id==='macro')&&motion.blue)setMode('blue',false);
+ viewMode=id;
+ if(id!=='escape'&&!(id==='balance'&&current===3&&!openBack)&&motion.xray)toggle('xray');
+ if(id==='balance'||id==='escape'||id==='crown'){
+  // Macro inspection of parts concealed in the complete watch uses an explicitly labelled cutaway.
+  if(id==='escape'||id==='balance'&&current===3&&!openBack){
+   if(!motion.xray)toggle('xray')
+  }
+  inspect(byId[id]);return
+ }
+ const rear=id==='rear'||id==='macro';
+ if(id==='macro'&&current===3&&!openBack){
+  if(spread>.001||animation){animation=null;separate(0);watch.position.z=0;setMode('explode',false);distanceUI()}
+  toggleBack();return
+ }
+ if(animation)animation=null;
+ if(spread>.001)changeSpread(0);
+ cameraMove=null;
+ if(motion.xray)toggle('xray');
+ if(id==='front')openBack=false;
+ const axis=id==='left'?new V(-1,-.035,.048):id==='right'?new V(1,-.035,.048):rear?new V(-.058,.097,-1):new V(0,0,1);
+ const target=new V(0,0,rear?-.51:0);
+ const distance=home*(id==='macro'?.627:rear?(narrow?.926:.842):1);
+ aimAt(target.clone().addScaledVector(axis.normalize(),distance),target);dirty=true
+}
+function toggleViews(b){
+ $('#views').hidden=!b;$('#viewBtn').setAttribute('aria-expanded',String(b));
+ if(!b)return;
+ adjustments(false);
+ $('#remove').disabled=spread>.001||!!animation;
+ $('#remove').textContent=$('#remove').disabled?'Reassemble to remove caseback':openBack?'Refit caseback':'Remove caseback';
+}
+$('#viewBtn').onclick=()=>toggleViews($('#views').hidden);
+$('#views').onclick=e=>{const btn=e.target.closest('button');if(btn)preset(btn.dataset.view)};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#views,#viewBtn'))toggleViews(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#views').hidden){e.stopPropagation();toggleViews(false);$('#viewBtn').focus()}});
 function inspect(p){
- labBlend=0;
- manual(true);setHover(null);
+ labBlend=0;manual(true);setHover(null);toggleViews(false);adjustments(false);
  if(!p){closePanel();return}
+ if(animation){animation=null;setMode('explode',spread>.001)}
  if(!initialPose)initialPose={camera:camera.position.clone(),target:controls.target.clone()};
- const target=p.g.localToWorld(p.at.clone());
- if(p.id==='day'||p.id==='date')target.copy(p.g.localToWorld(new V(p.at.x*cos(p.g.rotation.z),-p.at.x*sin(p.g.rotation.z),0)));
- const oblique=['bezel','dial','indices','chapter','glass','case','compass','strap'].includes(p.id);
- const rear=['clasp','back','rotor'].includes(p.id);
- if(!spread&&oblique)target.set(0,0,.2);
- if(!spread&&p.id==='strap')target.set(0,.59,-.22);
- if(!spread&&p.id==='gmt')target.set(0,0,.3);
- if(!spread&&p.id==='balance'&&current===5)target.set(-.938,.236,.14);
- const d=home*(oblique?.91:p.id==='balance'?.55:rear?.84:.77);
- const view=new V(rear?.36:.17,-.1,rear?-1:1).normalize().multiplyScalar(d);
- if(spread>.1)view.set(.62,-.25,.89).normalize().multiplyScalar(d);
- if(p.id==='crown'||p.id==='aux')view.set(.51,-.18,.82).normalize().multiplyScalar(d);
- aimAt(target.clone().add(view),target);
-
+ const fromRear=rearIds.has(p.id)&&!(current===5&&['balance','hair'].includes(p.id));
+ const boxed=new T.Box3().setFromObject(p.g);
+ const extent=boxed.getSize(new V());
+ const target=boxed.getCenter(new V());
+ if(['day','date'].includes(p.id)&&spread<.05)target.copy(watch.localToWorld(new V(p.at.x,0,.31)));
+ if(p.id==='rotor')target.copy(p.g.getWorldPosition(new V()));
+ if(['back','window'].includes(p.id)&&spread<.05&&!openBack&&motion.xray)toggle('xray');
+ if(p.id==='strap')target.copy(p.g.localToWorld(new V(.09,2.7,-.46)));
+ if(p.id==='clasp'&&openBand>.001)target.copy(watch.localToWorld(byId.clasp.base.clone().addScaledVector(byId.clasp.travel,spread)));
+ if(['balance','hair','pawl','escape','spring','barrel','center','third','fourth'].includes(p.id))target.copy(p.g.getWorldPosition(new V()));
+ const size=Math.max(extent.x,extent.y);
+ const diameter=clamp(size*1.05,1.38,4.3);
+ const small=['balance','hair','escape','pallet','pawl','crown','aux','day','date','click','spring','barrel'].includes(p.id);
+ let distance=Math.max(3.35,home*clamp(diameter/4.4,small?.38:.55,.97));
+ if(p.id==='strap')distance=home;
+ if(['window','back','rotor'].includes(p.id)){
+  distance=Math.max(distance,home*(narrow?.864:W<1040?.9:.795))
+ }
+ if(['window','back'].includes(p.id)&&openBack)distance=home;
+ const view=new V(fromRear?-.09:.17,.116,fromRear?-1:1);
+ if(spread>.08&&!['back','window','clasp','rotor'].includes(p.id))view.set(1.09,-.37,fromRear?-.66:.66);
+ if(p.id==='crown'||p.id==='aux')view.set(1,-.48,.37);
+ if(p.id==='escape'||p.id==='pallet')view.set(.045,.013,1);
+ if(p.id==='case')view.set(-.75,-.25,.74);
+ if(p.id==='strap')view.set(.85,.33,.65);
+ aimAt(target.clone().addScaledVector(view.normalize(),distance),target);
  if(!picked)returnLabels=motion.labels;
- partControls(p);
  setMode('labels',false);picked=p;dirty=true;
  app.classList.add('inspect');$('#category').textContent=p.category;
  $('#info h2').textContent=p.name;$('#info p').textContent=p.desc;
- $('#info .pager span').textContent=pad(order.indexOf(p)+1)+'  /  '+pad(order.length)
+ $('#info .pager span').textContent=pad(order.indexOf(p)+1)+'  /  '+pad(order.length);
+ partControls(p);$('#info').scrollTop=0
 }
+
 function closePanel(){
  if(!picked)return;
  restorePose();
@@ -2340,7 +2817,11 @@ function hit(x,y){
  const hits=ray.intersectObjects(pickables,false);
  for(let h of hits){
   let p=h.object.userData.finish.p;
-  if(!h.object.visible||(xlevel>.52&&p.fade<.5&&spread<.44))continue;
+  let valid=true;
+  for(let o=h.object;o;o=o.parent)if(!o.visible){valid=false;break}
+  if(!valid||h.object.userData.finish.base.opacity<.001||(xlevel>.52&&p.fade<.5&&spread<.44))continue;
+  if(p.id==='window'&&spread<.1&&!openBack&&(!h.object.userData.optic||h.point.clone().applyMatrix4(new T.Matrix4().copy(p.g.matrixWorld).invert()).length()<p.g.userData.pass))continue;
+  if((picked||xlevel>.52)&&p!==picked&&h.object.userData.finish.base.opacity<.18&&!['window','back'].includes(p.id))continue;
   return p
  }
  if(spread>.18&&!motion.blue&&ray.intersectObject(dome,false).length)return byId.glass;
@@ -2415,7 +2896,7 @@ function present(){
  $('#labCal').textContent=spec.cal+' automatic · '+spec.reserve+' hours\n';
  $('#special').textContent=spec.feature+'  ↗';
  $('#lume').hidden=current===5;
- const specs=[['Caliber',spec.cal+' automatic'],['Diameter',spec.diameter+' mm'],['Power reserve','≈ '+spec.reserve+' h'],['Water resistance',spec.water],['Crystal',spec.glass]];
+ const specs=[['Caliber',spec.cal+' · 24 jewels'],['Case',spec.diameter+' × '+spec.thickness+' mm'],['Lugs',spec.lugs+' mm'+(spec.length?' · '+spec.length+' mm long':'')],['Caseback',spec.back],['Power reserve','≈ '+spec.reserve+' h'],['Water resistance',spec.water],['Crystal',spec.glass]];
  $('#data').innerHTML=specs.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('');
  document.title='Seiko '+spec.name+' · '+spec.ref+' — The Art of Time';
  for(const [i,button] of [...rail.children].entries())button.setAttribute('aria-pressed',String(i===current));
@@ -2480,21 +2961,25 @@ for(const [i,item] of catalogue.entries()){
  button.onclick=()=>requestWatch(i)
 }
 // Render small frontal studies with the same camera optics, materials and lighting as the main view.
-function hideInterior(model,hidden){
- if(model.movementMount)model.movementMount.visible=!hidden;
- if(model.rotor)model.rotor.visible=!hidden;
- model.byId.back.g.visible=!hidden;
- model.byId.stem.g.visible=!hidden;
- if(model.byId.transfer)model.byId.transfer.g.visible=!hidden
+// Never cull casework by camera position. The sealed dial alone can occlude this group
+// on the landing view. Inspection, side views and all transitions keep it resident.
+function updateVisibility(){
+ const direction=camera.getWorldDirection(sight).negate();
+ const normal=axisZ.set(0,0,1).transformDirection(watch.matrixWorld);
+ const obscured=current!==5&&!spread&&!xlevel&&!liftBack&&!openBack&&!picked&&!storyFocus&&
+   !motion.labels&&!motion.blue&&direction.dot(normal)>.94;
+ movementMount.visible=!obscured;
+ rotor.visible=!obscured
 }
+const sight=new V(),axisZ=new V();
 const thumbCamera=new T.PerspectiveCamera(31,.75,.1,50);
 thumbCamera.position.set(.01,0,11.77);thumbCamera.lookAt(0,0,0);
 function thumbnailFor(model){
  const node=thumbs[model.index],ctx=node.getContext('2d');
  const source=model.watch,angle=source.rotation.z,oldPos=source.position.clone();
- const oldAngles=[model.hours,model.minutes,model.seconds].map(g=>g.rotation.z);
+ const oldGMT=model.byId.gmt?.g.rotation.z;const oldAngles=[model.hours,model.minutes,model.seconds].map(g=>g.rotation.z);
  const side=renderer.getPixelRatio();
- watch.visible=false;source.visible=true;hideInterior(model,model.index!==5);source.position.set(0,0,0);
+ watch.visible=false;source.visible=true;source.position.set(0,0,0);
  source.rotation.z=0;
  model.hours.rotation.z=.96;model.minutes.rotation.z=-.91;model.seconds.rotation.z=1.99;
  if(model.byId.gmt)model.byId.gmt.g.rotation.z=-2.1;
@@ -2510,6 +2995,7 @@ function thumbnailFor(model){
  renderer.setViewport(0,0,W,H);renderer.shadowMap.needsUpdate=oldShadow;renderer.toneMappingExposure=originalExposure;
  source.rotation.z=angle;source.position.copy(oldPos);
  [model.hours,model.minutes,model.seconds].forEach((g,i)=>g.rotation.z=oldAngles[i]);
+ if(model.byId.gmt)model.byId.gmt.g.rotation.z=oldGMT;
  if(model!==active)source.removeFromParent();
  watch.visible=true;node.dataset.ready='true'
 }
@@ -2574,10 +3060,11 @@ function enterLab(history=true){
  size();separate(0);xlevel=0;dirty=true;watch.rotation.z=-.285;
  for(const k of ['blue','auto','labels','explode','xray','slow'])setMode(k,false);
  setMode('sim',true);time=0;readout();speedUI();distanceUI();setNight(false);
- camera.position.copy(origin);cameraTo(.405,-.253,home,.86);$('#return').focus({preventScroll:true})
+ camera.position.copy(origin);cameraTo(.405,-.253,home,.86);canvas.focus({preventScroll:true})
 }
 function leaveLab(history=true){
  if(!inLab)return;
+ stemStop=0;resetCase();app.classList.remove('detail');
  if(history)historyRef(spec.ref);
  if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);
  if(app.classList.contains('immersive'))immersion();
@@ -2798,8 +3285,13 @@ function studioFrame(dt){
  if(focusMove&&!motion.auto){
   const move=focusMove;move.t+=dt;
   const k=reduced?1:smooth(move.t/move.duration);
-  camera.position.lerpVectors(move.from,move.destination,k);
+  // Interpolate orbit directions, never chord through the case on a 180 degree move.
+  const a=new T.Spherical().setFromVector3(move.from.clone().sub(move.origin));
+  const b=new T.Spherical().setFromVector3(move.destination.clone().sub(move.target));
+  const yaw=Math.atan2(sin(b.theta-a.theta),cos(b.theta-a.theta));
   controls.target.lerpVectors(move.origin,move.target,k);
+  const arc=sin(PI*k)*Math.abs(yaw)*.52;
+  camera.position.setFromSphericalCoords(lerp(a.radius,b.radius,k)+arc,lerp(a.phi,b.phi,k),a.theta+yaw*k).add(controls.target);
   if(k===1)focusMove=null
  }
  if(motion.sim)tick(dt*rate*(motion.slow?.1:1));
@@ -2813,7 +3305,15 @@ function studioFrame(dt){
   separate(entryView.f*k);xlevel=entryView.level*k;
   watch.position.z=1.65*spread
  }
+ if(picked&&spread<.01&&!openBack&&picked.id!=='clasp'){
+  const range=camera.position.distanceTo(controls.target);
+  const radius=controls.target.distanceTo(watch.position);
+  const outside=Math.min(5.9,radius+2.52);
+  if(range<outside&&range>1e-4)camera.position.sub(controls.target).setLength(outside).add(controls.target)
+ }
  controls.update();
+ casePose(dt);
+ app.classList.toggle('detail',!!viewMode);
  app.classList.toggle('zoomed',spread>.08||camera.position.distanceTo(controls.target)<home*.925)
 }
 function studioAnnotations(now){
@@ -2838,7 +3338,7 @@ let settled=false;
 function sameControls(){
  return bezelTarget===bezel.rotation.z&&calendar.day===calendar.dayStep&&calendar.date===calendar.dateStep&&
   gmtOffset===gmtTarget&&(!byId.compass||byId.compass.g.rotation.z===compassTarget)&&
-  windAngle===turns-(unscrewed?TAU*1.75:0)&&crown.userData.out===(unscrewed?.222:0)
+  windAngle===turns-(unscrewed?TAU*1.75:0)&&crown.userData.out===((unscrewed?.19:0)+stemStop*.083)
 }
 let requestedFrame=0;
 function frame(now){
@@ -2847,14 +3347,18 @@ function frame(now){
  const dt=delta;prevFrameSlow=dt>.083;
  prev=now;sceneAge+=dt;
  if(started&&sceneAge>.12)previews();
- if(inLab)studioFrame(dt);else sequence(dt);
- if(inLab&&!motion.sim&&!motion.auto&&!animation&&!xmove&&!cameraMove&&!focusMove&&!dirty&&!queue&&!labBlend&&settled&&
+ if(inLab)studioFrame(dt);else{
+  sequence(dt);
+  if(!inLab&&section===1)casePose(dt);
+  else if(!inLab&&openBand)resetCase()
+ }
+ if(inLab&&liftBack===+openBack&&!motion.sim&&!motion.auto&&!animation&&!xmove&&!cameraMove&&!focusMove&&!dirty&&!queue&&!labBlend&&settled&&
     lastEye.equals(camera.position)&&sameControls()){
   requestedFrame=requestAnimationFrame(frame);return
  }
  settled=sameControls()&&!animation&&!xmove&&!cameraMove&&!focusMove;
  lastEye.copy(camera.position);
- hideInterior(active,!motion.blue&&!motion.labels&&current!==5&&spread===0&&xlevel===0&&camera.position.z>1);
+ updateVisibility();
  finishes();
  tickSound();
  studioShadow.value=(1-smooth(spread*4))*(1-xlevel);
